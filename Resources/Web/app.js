@@ -263,6 +263,7 @@ function recorder() {
     <button class="record ${active?"live":""}" data-do="record">${icon(active||pending?"stop":"mic",18)}${active?"Stop recording":pending?"Cancel":gotTake?"Try again":"Record yourself"}</button>
     ${active ? '<span id="clock">0.0 / 30s</span>' : ""}
     ${gotTake ? soundButton("replay","replay","My take","listen","play") : ""}
+    ${gotTake && session.step===0 ? soundButton("compare","compare","Model then me","listen","loop") : ""}
     ${gotTake && studio ? `<button class="listen" data-do="transcribe">${playing==="checking"?"Cancel word check":"Check words on Mac"}</button>` : ""}
     ${!gotTake && !active && !pending ? '<small>Optional · Up to 30 seconds</small>' : ""}
   </div>${active ? '<div id="meter"></div>' : ""}
@@ -326,7 +327,7 @@ function tone(l) {
   const answer = l.answers[session.choice];
   return `<h2>What would you say?</h2><p>${l.scene}</p><div class="answers">${l.answers.map((a,i)=>
     `<button class="answer ${session.choice===i ? a.best?"right":"retry":""}" data-do="choose:${i}"><span>${String.fromCharCode(65+i)}</span>${a.text}</button>`).join("")}</div>
-    ${answer ? hint(answer.best?"Good fit":"Try another reply",answer.why) : ""}
+    ${answer ? soundButton("answer","answer","Hear this reply") + hint(answer.best?"Good fit":"Try another reply",answer.why) : ""}
     ${answer?.best ? forward() : ""}`;
 }
 
@@ -389,6 +390,8 @@ function act(command) {
     }
     case "line": return play(key,byID(key).line,byID(key).hints);
     case "model": return play(action,l.line,l.hints);
+    case "compare": return play(action,l.line,l.hints);
+    case "answer": return play(action,l.answers[s.choice].text);
     case "slow": return play(action,l.line,l.hints,0.7);
     case "plain": return play(action,l.line);
     case "prompt": return play(action,l.prompt);
@@ -402,7 +405,7 @@ function act(command) {
     case "remove": s.picked=s.picked.filter(n=>n!==i); s.checked=false; break;
     case "undo": s.picked=[]; s.checked=false; break;
     case "check": s.checked=true; break;
-    case "choose": s.choice=i; break;
+    case "choose": silence(); s.choice=i; break;
     case "reveal": s.reveal=true; break;
     case "next": return finishExercise();
     case "rateLesson": return finishExercise(key);

@@ -3,6 +3,7 @@ import Foundation
 import Speech
 
 /// The current exercise owns one short take. Playback uses memory after recording.
+@MainActor
 final class Studio: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate {
     private let send: ([String: Any]) -> Void
     private let synth = AVSpeechSynthesizer()
@@ -104,13 +105,13 @@ final class Studio: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate
         synth.speak(phrase)
     }
 
-    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
         DispatchQueue.main.async {
             if self.utterance === utterance { self.utterance = nil; self.report("idle") }
         }
     }
 
-    func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+    nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
         DispatchQueue.main.async {
             if self.player === player { self.player = nil; self.report("idle") }
         }
@@ -138,20 +139,23 @@ final class Studio: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate
                 AVLinearPCMIsFloatKey: false, AVLinearPCMIsBigEndianKey: false
             ])
             input.isMeteringEnabled = true
-            guard input.record() else { throw StudioError.noInput }
+            guard input.record(forDuration: 30) else { throw StudioError.noInput }
             recorder = input
             report("recording")
             timer = Timer.scheduledTimer(withTimeInterval: 0.08, repeats: true) { [weak self] _ in
-                guard let self = self, let input = self.recorder else { return }
-                input.updateMeters()
-                let seconds = input.currentTime
-                self.report("level", ["db": input.averagePower(forChannel: 0), "seconds": seconds])
-                if seconds >= 30 || !input.isRecording { self.finish() }
+                DispatchQueue.main.async { self?.updateMeter() }
             }
         } catch {
             stop()
             report("error", ["message": "Check your microphone in Sound settings and try again."])
         }
+    }
+
+    private func updateMeter() {
+        guard let input = recorder else { return }
+        guard input.isRecording else { finish(); return }
+        input.updateMeters()
+        report("level", ["db": input.averagePower(forChannel: 0), "seconds": input.currentTime])
     }
 
     private func finish() {

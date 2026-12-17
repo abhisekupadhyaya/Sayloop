@@ -9,6 +9,7 @@ let transcript = null;
 function studioEvent(event) {
   if (event.type === "settings") return navigate("settings");
   if (event.id !== audioID) return;
+  if (event.type === "idle" && playing === "compare" && gotTake) return replay();
   if (event.type === "level") {
     samples.push({db: event.db, seconds: event.seconds});
     const clock = document.querySelector("#clock");

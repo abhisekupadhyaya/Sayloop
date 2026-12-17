@@ -11,7 +11,7 @@ Practice everyday American English on a Mac. Sayloop pairs the sound of a senten
 
 Open **Today** and choose **Start lesson**. A first session takes about five minutes.
 
-1. **Listen and repeat.** Try “Can I get an iced coffee to go?” at two speeds. Link the sounds in “get an iced.” Record a take, listen back and compare it with the model.
+1. **Listen and repeat.** Try “Can I get an iced coffee to go?” at two speeds. Link the sounds in “get an iced.” Record a take and choose **Model then me** to hear both versions back to back.
 2. **Build a sentence.** Arrange a different order in chunks. Check it and listen to how the pieces fit together.
 3. **Read the room.** Pick a reply for a busy counter. Each choice explains how it might land.
 4. **Answer out loud.** The barista has run out of oat milk. Improvise a response before revealing one possible answer.
@@ -20,7 +20,7 @@ Rate how that felt. The next review starts one or three days out. Comfortable le
 
 ## Get the app
 
-Sayloop runs on macOS 13 or later on Apple silicon and Intel. The universal build is available from [GitHub Actions](https://github.com/abhisekupadhyaya/Sayloop/actions/workflows/build.yml). Select a successful run on main and download **Sayloop-macOS.zip** under Artifacts while signed in. Unzip the archive and move Sayloop to Applications.
+Sayloop runs on macOS 13 or later on Apple silicon and Intel. Download [Sayloop for macOS](https://github.com/abhisekupadhyaya/Sayloop/releases/latest/download/Sayloop-macOS.zip), unzip the archive and move Sayloop to Applications. You can also find development builds in [GitHub Actions](https://github.com/abhisekupadhyaya/Sayloop/actions/workflows/build.yml).
 
 The community build is ad hoc signed and has no Apple notarization. macOS may block a downloaded copy. You can inspect the source and build it locally with Xcode Command Line Tools installed.
 
