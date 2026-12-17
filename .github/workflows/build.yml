@@ -27,7 +27,18 @@ jobs:
       - run: node --test Tests/*.test.cjs
       - run: Scripts/build.sh
       - name: Run the bundled app in WebKit
-        run: dist/Sayloop.app/Contents/MacOS/Sayloop --smoke-test
+        timeout-minutes: 2
+        run: |
+          dist/Sayloop.app/Contents/MacOS/Sayloop --smoke-test -NSApplicationCrashOnExceptions YES &
+          pid=$!
+          for attempt in {1..20}; do
+            if ! kill -0 "$pid" 2>/dev/null; then break; fi
+            sleep 1
+          done
+          if kill -0 "$pid" 2>/dev/null; then
+            sample "$pid" 1 -file "$RUNNER_TEMP/Sayloop.sample" && head -n 120 "$RUNNER_TEMP/Sayloop.sample"
+          fi
+          wait "$pid"
       - uses: actions/upload-artifact@v7
         with:
           archive: false

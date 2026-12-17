@@ -15,7 +15,12 @@ final class Application: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     private var isCompact = false
     private let appearanceMenu = NSMenu(title: "Appearance")
 
+    private func trace(_ event: String) {
+        if smoke { FileHandle.standardError.write(Data("Sayloop test • \(event)\n".utf8)) }
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
+        trace("Launching")
         guard let url = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "Web") else {
             NSLog("Missing Web/index.html. Use Scripts/build.sh to create the app bundle.")
             exit(1)
@@ -48,21 +53,21 @@ final class Application: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         window.isReleasedWhenClosed = false
         window.contentMinSize = NSSize(width: 830, height: 590)
         window.backgroundColor = .windowBackgroundColor
+        trace("Creating sidebar")
         buildSplitView()
+        trace("Placing window")
         window.center()
         if !smoke {
             window.setFrameAutosaveName("PracticeWindow")
-            window.makeKeyAndOrderFront(nil)
-            NSApp.activate(ignoringOtherApps: true)
-        } else {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 20) {
-                NSLog("Sayloop failed to start in time")
-                exit(1)
-            }
         }
+        trace("Configuring menu")
         configureMenu()
         let preferences = try? JSONSerialization.jsonObject(with: Data(saved.utf8)) as? [String: Any]
         applyAppearance(preferences?["appearance"] as? String ?? "system")
+        trace("Showing window")
+        window.makeKeyAndOrderFront(nil)
+        if !smoke { NSApp.activate(ignoringOtherApps: true) }
+        trace("Loading interface")
         web.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
     }
 
@@ -120,6 +125,7 @@ final class Application: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         switch action {
         case "ready":
             if smoke {
+                trace("WebKit ready")
                 web.evaluateJavaScript("window.smokeTest()") { result, error in
                     if result as? Bool == true { print("WebKit smoke test passed"); exit(0) }
                     NSLog("WebKit test failed: \(String(describing: error))")
@@ -199,6 +205,7 @@ final class Application: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     }
 
     private func applyAppearance(_ mode: String) {
+        trace("Appearance \(mode)")
         switch mode {
         case "light": NSApp.appearance = NSAppearance(named: .aqua)
         case "dark", "oled": NSApp.appearance = NSAppearance(named: .darkAqua)
@@ -206,7 +213,7 @@ final class Application: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         }
         sidebar.oled = mode == "oled"
         window.backgroundColor = sidebar.oled ? .black : .windowBackgroundColor
-        web.underPageBackgroundColor = window.backgroundColor
+        web.underPageBackgroundColor = sidebar.oled ? .black : nil
         for item in appearanceMenu.items {
             item.state = item.title.lowercased() == mode ? .on : .off
         }
@@ -224,6 +231,13 @@ final class Application: NSObject, NSApplicationDelegate, WKScriptMessageHandler
 enum Launcher {
     @MainActor
     static func main() {
+        if CommandLine.arguments.contains("--smoke-test") {
+            FileHandle.standardError.write(Data("Starting Sayloop smoke test\n".utf8))
+            DispatchQueue.global().asyncAfter(deadline: .now() + 45) {
+                FileHandle.standardError.write(Data("Smoke test timed out\n".utf8))
+                _exit(1)
+            }
+        }
         let app = NSApplication.shared
         let delegate = Application()
         app.delegate = delegate
