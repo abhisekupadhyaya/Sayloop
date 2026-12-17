@@ -106,14 +106,20 @@ final class Studio: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate
     }
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        let completed = ObjectIdentifier(utterance)
         DispatchQueue.main.async {
-            if self.utterance === utterance { self.utterance = nil; self.report("idle") }
+            guard let active = self.utterance, ObjectIdentifier(active) == completed else { return }
+            self.utterance = nil
+            self.report("idle")
         }
     }
 
     nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+        let completed = ObjectIdentifier(player)
         DispatchQueue.main.async {
-            if self.player === player { self.player = nil; self.report("idle") }
+            guard let active = self.player, ObjectIdentifier(active) == completed else { return }
+            self.player = nil
+            self.report("idle")
         }
     }
 
