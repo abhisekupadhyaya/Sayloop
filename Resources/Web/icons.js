@@ -1,4 +1,8 @@
 const shapes = {
+  sidebar: '<rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M9.5 4v16M5.5 8h1m-1 3h1m-1 3h1" stroke-width="1.5"/>',
+  wave: '<path d="M2.5 11v2M5.7 7v10M9 4v16m3-18v20m3-14v8m3.3-11v14m3.2-9v4" stroke-width="1.85"/>',
+  type: '<path d="M3 8V5h13v3M9.5 6v13M6 19h7" stroke-width="2.1"/><path d="M18 4q2 1 2 2v12q0 1-2 2m4-16q-2 1-2 2m2 14q-2-1-2-2" stroke-width="1.4"/>',
+  chat: '<path d="M8 15 3 18l1-4a6.8 6.8 0 0 1-2-4.6C2 5.5 5.4 3 10 3s8 2.5 8 6.4S14.5 16 10 16q-1 0-2-1Z" fill="currentColor" stroke="none"/><path d="M10 18c7.4-.2 10-4.5 10-8.8 2 1.4 3 3.3 3 5.5q0 2.6-2.3 4.5l.7 3-4-2.1Q13 21 10 18Z" stroke="none" fill="currentColor" opacity=".75"/>',
   sun: '<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>',
   book: '<path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/>',
   review: '<path d="M4 11a8 8 0 1 1 1.5 6M4 5v6h6M12 8v5l3 2"/>',

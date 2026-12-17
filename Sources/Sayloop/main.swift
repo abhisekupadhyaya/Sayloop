@@ -1,6 +1,8 @@
 import AppKit
 import WebKit
+import SwiftUI
 
+@MainActor
 final class Application: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigationDelegate {
     private let smoke = CommandLine.arguments.contains("--smoke-test")
     private var window: NSWindow!
@@ -8,6 +10,10 @@ final class Application: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     private var audio: Studio!
     private var home: URL!
     private let progressKey = "practice.v1"
+    private let sidebar = SidebarState()
+    private var sidebarWidth: NSLayoutConstraint!
+    private var isCompact = false
+    private let appearanceMenu = NSMenu(title: "Appearance")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         guard let url = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "Web") else {
@@ -15,13 +21,14 @@ final class Application: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             exit(1)
         }
         home = url
+        isCompact = !smoke && UserDefaults.standard.bool(forKey: "sidebarHidden")
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
         config.userContentController.add(self, name: "studio")
         let saved = smoke ? "" : UserDefaults.standard.string(forKey: progressKey) ?? ""
         let state = Data(saved.utf8).base64EncodedString()
         config.userContentController.addUserScript(WKUserScript(
-            source: "window.sayloopState = '\(state)';",
+            source: "window.sayloopState = '\(state)'; window.nativeSidebar = true; window.sidebarHidden = \(isCompact);",
             injectionTime: .atDocumentStart, forMainFrameOnly: true))
         web = WKWebView(frame: .zero, configuration: config)
         web.navigationDelegate = self
@@ -40,8 +47,8 @@ final class Application: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         window.titlebarSeparatorStyle = .none
         window.isReleasedWhenClosed = false
         window.contentMinSize = NSSize(width: 830, height: 590)
-        window.backgroundColor = .white
-        window.contentView = web
+        window.backgroundColor = .windowBackgroundColor
+        buildSplitView()
         window.center()
         if !smoke {
             window.setFrameAutosaveName("PracticeWindow")
@@ -54,7 +61,52 @@ final class Application: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             }
         }
         configureMenu()
+        let preferences = try? JSONSerialization.jsonObject(with: Data(saved.utf8)) as? [String: Any]
+        applyAppearance(preferences?["appearance"] as? String ?? "system")
         web.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
+    }
+
+    private func buildSplitView() {
+        let container = NSView(frame: window.contentView!.bounds)
+        window.contentView = container
+        let material = NSVisualEffectView()
+        material.material = .sidebar
+        material.blendingMode = .behindWindow
+        material.state = .followsWindowActiveState
+        let panel = NSHostingView(rootView: PracticeSidebar(model: sidebar).ignoresSafeArea())
+        material.addSubview(panel)
+        for view: NSView in [material, web!] {
+            view.translatesAutoresizingMaskIntoConstraints = false
+            container.addSubview(view)
+            view.topAnchor.constraint(equalTo: container.topAnchor).isActive = true
+            view.bottomAnchor.constraint(equalTo: container.bottomAnchor).isActive = true
+        }
+        panel.translatesAutoresizingMaskIntoConstraints = false
+        sidebarWidth = web.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: isCompact ? 0 : 210)
+        NSLayoutConstraint.activate([
+            sidebarWidth,
+            web.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+            material.trailingAnchor.constraint(equalTo: web.leadingAnchor),
+            material.widthAnchor.constraint(equalToConstant: 210),
+            panel.topAnchor.constraint(equalTo: material.topAnchor),
+            panel.bottomAnchor.constraint(equalTo: material.bottomAnchor),
+            panel.leadingAnchor.constraint(equalTo: material.leadingAnchor),
+            panel.trailingAnchor.constraint(equalTo: material.trailingAnchor)
+        ])
+        material.isHidden = isCompact
+        sidebar.choose = { [weak self, weak material] page in
+            guard let self = self else { return }
+            if page == "toggle" {
+                self.isCompact.toggle()
+                self.sidebarWidth.constant = self.isCompact ? 0 : 210
+                material?.isHidden = self.isCompact
+                if !self.smoke { UserDefaults.standard.set(self.isCompact, forKey: "sidebarHidden") }
+                self.send(["type": "sidebar", "hidden": self.isCompact])
+            } else {
+                self.send(["type": "open", "page": page])
+                self.window.makeFirstResponder(self.web)
+            }
+        }
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
@@ -80,6 +132,12 @@ final class Application: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             }
         case "clear":
             if !smoke { UserDefaults.standard.removeObject(forKey: progressKey) }
+        case "sidebar":
+            sidebar.update(payload)
+        case "toggle":
+            sidebar.choose("toggle")
+        case "appearance":
+            if let mode = payload["mode"] as? String { applyAppearance(mode) }
         default:
             if !smoke { audio.handle(action, payload: payload) }
         }
@@ -112,6 +170,23 @@ final class Application: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         for (label, key) in [("Undo","z"), ("Cut","x"), ("Copy","c"), ("Paste","v"), ("Select All","a")] {
             edit.addItem(withTitle: label, action: Selector(label.prefix(1).lowercased() + label.dropFirst().replacingOccurrences(of: " ", with: "") + ":"), keyEquivalent: key)
         }
+        let view = menu("View")
+        let toggle = view.addItem(withTitle: "Toggle Sidebar", action: #selector(toggleSidebar), keyEquivalent: "s")
+        toggle.keyEquivalentModifierMask = [.control, .command]
+        toggle.target = self
+        view.addItem(withTitle: "Search Lessons and Phrases…", action: #selector(search), keyEquivalent: "k").target = self
+        let appearance = view.addItem(withTitle: "Appearance", action: nil, keyEquivalent: "")
+        appearance.submenu = appearanceMenu
+        for label in ["System", "Light", "Dark", "OLED"] {
+            let option = appearanceMenu.addItem(withTitle: label, action: #selector(chooseAppearance(_:)), keyEquivalent: "")
+            option.target = self
+        }
+        view.addItem(.separator())
+        for (i, page) in Destination.pages.enumerated() {
+            let item = view.addItem(withTitle: page.title, action: #selector(openPage(_:)), keyEquivalent: String(i + 1))
+            item.target = self
+            item.representedObject = page.id
+        }
         let win = menu("Window")
         NSApp.windowsMenu = win
         win.addItem(withTitle: "Minimize", action: #selector(NSWindow.miniaturize(_:)), keyEquivalent: "m")
@@ -119,6 +194,28 @@ final class Application: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     }
 
     @objc private func settings() { send(["type": "settings"]) }
+    @objc private func chooseAppearance(_ sender: NSMenuItem) {
+        send(["type": "appearance", "mode": sender.title.lowercased()])
+    }
+
+    private func applyAppearance(_ mode: String) {
+        switch mode {
+        case "light": NSApp.appearance = NSAppearance(named: .aqua)
+        case "dark", "oled": NSApp.appearance = NSAppearance(named: .darkAqua)
+        default: NSApp.appearance = nil
+        }
+        sidebar.oled = mode == "oled"
+        window.backgroundColor = sidebar.oled ? .black : .windowBackgroundColor
+        web.underPageBackgroundColor = window.backgroundColor
+        for item in appearanceMenu.items {
+            item.state = item.title.lowercased() == mode ? .on : .off
+        }
+    }
+    @objc private func toggleSidebar() { sidebar.choose("toggle") }
+    @objc private func search() { sidebar.choose("search") }
+    @objc private func openPage(_ sender: NSMenuItem) {
+        if let page = sender.representedObject as? String { sidebar.choose(page) }
+    }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
     func applicationWillTerminate(_ notification: Notification) { audio?.reset() }
 }

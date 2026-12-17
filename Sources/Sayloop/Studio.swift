@@ -55,6 +55,12 @@ final class Studio: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate
                 playback.delegate = self
                 player = playback
                 guard playback.play() else { throw StudioError.noTake }
+                timer = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { [weak self] _ in
+                    DispatchQueue.main.async {
+                        guard let self = self, let active = self.player, active.duration > 0 else { return }
+                        self.report("position", ["fraction": active.currentTime / active.duration])
+                    }
+                }
             } catch { report("error", ["message": "Couldn’t play this take. Please record again."]) }
         default: break
         }
@@ -118,6 +124,8 @@ final class Studio: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate
         let completed = ObjectIdentifier(player)
         DispatchQueue.main.async {
             guard let active = self.player, ObjectIdentifier(active) == completed else { return }
+            self.timer?.invalidate()
+            self.timer = nil
             self.player = nil
             self.report("idle")
         }

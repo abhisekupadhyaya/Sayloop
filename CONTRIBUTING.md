@@ -5,10 +5,11 @@ Small fixes, new examples and accessibility improvements are welcome. Open an is
 ## Project map
 
 - `Sources/Sayloop/main.swift` creates the AppKit window, loads local WebKit content and handles preferences.
+- `Sidebar.swift` renders the native SwiftUI sidebar over the system sidebar material. The browser preview supplies a matching HTML sidebar.
 - `Studio.swift` manages AVFoundation playback, the level meter and one temporary recording. `WordChecker.swift` handles optional on-device speech recognition.
 - `Resources/Web/app.js` renders the interface. `audio.js` sends commands to Swift and supports a browser preview. Audio events are paired with a request ID so old callbacks can be ignored.
 - `Resources/Web/course.js` contains the curriculum. `practice.js` has the independent review, calendar and feedback logic.
-- `Resources/Web/art` contains the original SVG illustrations. `Resources/AppIcon.svg` is the source for the transparent 1024 px icon used by the build.
+- `Resources/Web/art` contains the generated waveform. Run `node Scripts/render-wave.cjs` from the project root to regenerate the artwork with Node 22.2 or later. `Resources/AppIcon.svg` is the source for the transparent 1024 px icon used by the build.
 
 ## Write a lesson
 
@@ -34,8 +35,9 @@ dist/Sayloop.app/Contents/MacOS/Sayloop --smoke-test
 open dist/Sayloop.app
 ```
 
-The smoke test runs a lesson with temporary state. Before a release, check these interactions manually on a Mac.
+The smoke test checks OLED, search and a lesson with temporary state. Before a release, check these interactions manually on a Mac.
 
+- Use the View menu to change appearance, toggle the sidebar and open search. Check the smallest window and the default size. Confirm your preferred appearance survives a relaunch.
 - Play both speeds, switch quickly between phrases, then close the exercise during playback.
 - Deny microphone permission and finish a lesson aloud. Grant permission and verify recording, replay, the time limit and stopping when leaving a take.
 - Try a word check offline. Verify a Mac without recognition support still permits replay and completing the lesson.

@@ -1,11 +1,30 @@
 # Sayloop
 
 [![Test and build](https://github.com/abhisekupadhyaya/Sayloop/actions/workflows/build.yml/badge.svg)](https://github.com/abhisekupadhyaya/Sayloop/actions/workflows/build.yml)
-[![License](https://img.shields.io/badge/license-MIT-6548c8)](LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-0875ea)](LICENSE)
 
 Practice everyday American English on a Mac. Sayloop pairs the sound of a sentence with the way you put it together and the impression it leaves. No account, subscription or network connection is required for practice.
 
-![Sayloop’s Today screen with the coffee run lesson and three quick exercises](Docs/Today.png)
+![Preview of Today with the coffee run lesson and three quick exercises](Docs/Today.png)
+
+## Make it yours
+
+Open **View → Appearance** or **Settings**. Choose System to follow your Mac, Light for a bright canvas, Dark for charcoal, or OLED for true black. Your choice stays on this Mac between sessions.
+
+<details>
+<summary>Preview OLED mode</summary>
+
+![Sayloop’s OLED interface with true black backgrounds](Docs/OLED.png)
+</details>
+
+| Shortcut | Action |
+| --- | --- |
+| ⌘K | Search lessons and phrases. Use the arrow keys and Return to open a match. |
+| ⌘1 through ⌘5 | Switch between the five main sections |
+| ⌃⌘S | Show or hide the sidebar |
+| ⌘, | Open Settings |
+| Escape | Dismiss search, stop playback or leave an exercise |
+
 
 ## Try one lesson
 

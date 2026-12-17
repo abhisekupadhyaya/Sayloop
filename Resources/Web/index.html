@@ -15,6 +15,10 @@
 <body>
   <aside></aside>
   <main></main>
+  <dialog id="finder" aria-label="Search lessons and phrases">
+    <div class="findbar"><span id="lens"></span><input id="query" type="search" autocomplete="off" placeholder="Search lessons and phrases" aria-label="Search lessons and phrases"><button data-do="close" aria-label="Close search"><kbd>esc</kbd></button></div>
+    <div id="matches"></div>
+  </dialog>
   <div id="toast" role="status"></div>
 </body>
 </html>

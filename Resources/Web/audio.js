@@ -7,8 +7,16 @@ let meter = null, context = null, takeURL = null;
 let transcript = null;
 
 function studioEvent(event) {
-  if (event.type === "settings") return navigate("settings");
+  if (event.type === "appearance") return changeAppearance(event.mode);
+  if (event.type === "sidebar") return setSidebar(event.hidden);
+  if (event.type === "open") return openPage(event.page);
+  if (event.type === "settings") return openPage("settings");
   if (event.id !== audioID) return;
+  if (event.type === "position") {
+    const fraction = Math.min(1,Math.max(0,event.fraction));
+    document.querySelector("#take-wave")?.style.setProperty("--played", (100*fraction)+"%");
+    return;
+  }
   if (event.type === "idle" && playing === "compare" && gotTake) return replay();
   if (event.type === "level") {
     samples.push({db: event.db, seconds: event.seconds});
@@ -89,6 +97,11 @@ function replay() {
   const id = audioID;
   if (studio) return post({action:"replay", id});
   browserAudio = new Audio(takeURL);
+  browserAudio.ontimeupdate = () => {
+    if (browserAudio?.duration && id===audioID) {
+      studioEvent({type:"position",id,fraction:browserAudio.currentTime/browserAudio.duration});
+    }
+  };
   browserAudio.onended = () => studioEvent({type:"idle", id});
   browserAudio.play().catch(() => studioEvent({type:"error", message:"Unable to play this take.", id}));
 }

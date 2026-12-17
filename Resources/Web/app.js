@@ -6,8 +6,6 @@ const nav = {
   phrases:["save","Phrasebook"], progress:["graph","Progress"], settings:["settings","Settings"]
 };
 const skills = ["Pronunciation", "Sentence builder", "Read the room", "Free response"];
-const art = ["sound", "blocks", "chat"];
-const colors = ["peach","mint","pink","lilac"];
 const pad = n => String(n).padStart(2, "0");
 const byID = id => course.find(l => l.id === id);
 const count = n => n === 1 ? "1 day" : n + " days";
@@ -58,35 +56,51 @@ function navigate(target) {
   render(true);
 }
 
+function setSidebar(hidden) {
+  document.body.classList.toggle("collapsed", hidden);
+  document.body.classList.toggle("native", !!window.nativeSidebar);
+  aside.hidden = hidden || !!window.nativeSidebar;
+}
+
 function sidebar() {
   const n = activity(), goal = state.goal, done = n >= goal;
+  if (window.nativeSidebar) {
+    post({action:"sidebar",selection:session ? "" : page,reviews:due().length,completed:n,goal});
+    return;
+  }
   const tab = key => `<button data-do="nav:${key}" class="tab ${page === key && !session ? "active" : ""}"
-    ${page === key && !session ? 'aria-current="page"' : ""}>${icon(nav[key][0],21)}${nav[key][1]}
-    ${key === "review" && due().length ? `<small>${due().length}</small>` : ""}</button>`;
-  aside.innerHTML = `<button class="brand" data-do="nav:today"><svg viewBox="0 0 36 36" width="35" height="35" fill="none" aria-hidden="true">
-    <rect x="1" y="1" width="34" height="34" rx="11" fill="#7051e5"/>
-    <path d="M8 16v4m5-8v12m5-16v20m5-15v10m5-7v4" stroke="white" stroke-linecap="round" stroke-width="2.8"/></svg>Sayloop</button>
-    <nav>${Object.keys(nav).slice(0,-1).map(tab).join("")}</nav>
+    ${page === key && !session ? 'aria-current="page"' : ""}>${icon(nav[key][0],18)}${nav[key][1]}
+    ${key === "review" && due().length ? `<small>${due().length}</small>` : ""}
+    ${key === "settings" ? "<kbd>⌘,</kbd>" : ""}</button>`;
+  aside.innerHTML = `<div class="brand"><button data-do="nav:today"><img src="../AppIcon.svg" alt="">Sayloop</button>
+      ${square("sidebar","Hide sidebar","toggle")}</div>
+    <nav><h3>Practice</h3>${["today","course","review"].map(tab).join("")}
+      <h3>Library</h3>${["phrases","progress"].map(tab).join("")}</nav>
     <div class="lower"><button class="goal" data-do="nav:progress">
-      <svg width="43" height="43" viewBox="0 0 44 44" aria-hidden="true">
-        <circle cx="22" cy="22" r="18" fill="none" stroke="#e7e2f7" stroke-width="4.2"/>
-        <circle cx="22" cy="22" r="18" transform="rotate(-90 22 22)" pathLength="100" fill="none" stroke="#7354de" stroke-width="4.2" stroke-linecap="round" stroke-dasharray="${Math.min(100,100*n/goal)} 100"/>
-        <path d="M17 30V14q5-4 11 0v9q-5-3-11 0" stroke="#7252de" stroke-width="1.8" fill="#dad0ff" stroke-linejoin="round" stroke-linecap="round"/>
-      </svg><span><b>${done ? "Goal met!" : "Daily goal"}</b><small>${n} / ${goal} exercises</small></span></button>
+      <svg width="36" height="36" viewBox="0 0 44 44" aria-hidden="true">
+        <circle cx="22" cy="22" r="19" fill="none" stroke="currentColor" opacity=".15" stroke-width="4.2"/>
+        <circle cx="22" cy="22" r="19" transform="rotate(-90 22 22)" pathLength="100" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-dasharray="${Math.min(100,100*n/goal)} 100"/>
+        <path d="M16 30V14q6-3 12 0v9q-6-3-12 0" stroke="currentColor" stroke-width="1.8" fill="currentColor" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg><span><b>${done ? "Goal met" : "Daily goal"}</b><small>${n} of ${goal} exercises</small></span>${icon("next",13)}</button>
       ${tab("settings")}</div>`;
 }
 
 function bookmark(l) {
   const on = state.saved.includes(l.id);
-  return `<button data-do="save:${l.id}" aria-label="${on ? "Unsave" : "Save"} phrase" aria-pressed="${on}" title="${on ? "Unsave" : "Save"} phrase" class="square save ${on ? "on" : ""}">${icon("save",21,on)}</button>`;
+  return `<button data-do="save:${l.id}" aria-label="${on ? "Unsave" : "Save"} phrase" aria-pressed="${on}" title="${on ? "Unsave" : "Save"} phrase" class="square save ${on ? "on" : ""}">${icon("save",20,on)}</button>`;
 }
 
 function soundButton(key, action, label="Listen", style="listen", symbol="volume") {
-  return `<button class="${style}" data-sound="${key}" data-symbol="${symbol}" data-do="${action}" aria-label="${label || "Play example"}" title="${label || "Play example"}">${icon(playing === key ? "stop" : symbol,20)}${label}</button>`;
+  return `<button class="${style}" data-sound="${key}" data-symbol="${symbol}" data-do="${action}" aria-label="${label || "Play example"}" title="${label || "Play example"}">${icon(playing === key ? "stop" : symbol,18)}${label}</button>`;
 }
 
 function header(name, detail="", right="") {
-  return `<header><div><h1>${name}</h1>${detail ? `<p>${detail}</p>` : ""}</div>${right}</header>`;
+  return `<header><div class="heading"><h1>${name}</h1>${detail ? `<p>${detail}</p>` : ""}</div>
+    <div class="actions">${right}<button class="find" data-do="find" aria-label="Search lessons and phrases" title="Search lessons and phrases (⌘K)">${icon("search",17)}<kbd>⌘K</kbd></button></div></header>`;
+}
+
+function skillIcon(i) {
+  return `<span class="skill-icon skill-${i}">${icon(["wave","type","chat","mic"][i],24)}</span>`;
 }
 
 function today() {
@@ -96,31 +110,32 @@ function today() {
   const label = saved ? "Resume lesson" : next ? "Start lesson" : "Practice again";
   const phrase = todayPhrase(), run = streak(state.days);
   const date = new Date().toLocaleDateString("en-US",{weekday:"long", month:"long", day:"numeric"});
-  return `${header("Today", "", `<div class="day-info"><span>${date}</span><button class="streak" data-do="nav:progress" title="View your streak">${icon("flame",19)}${run} day${run === 1 ? "" : "s"}</button></div>`)}
+  const streakLabel = run === 1 ? "1 day" : run + " days";
+  const right = `<button class="streak" data-do="nav:progress" title="View your streak">${icon("flame",18)}${streakLabel}</button>`;
+  return `${header("Today",date,right)}
   <section class="hero">
-    <img src="art/groove.svg" alt="">
     <div class="hero-copy">
-      <div class="eyebrow"><span>Unit ${pad(l.unit+1)}</span><i></i>Lesson ${pad(l.index+1)}</div>
+      <div class="eyebrow">Unit ${pad(l.unit+1)} <i></i> Lesson ${pad(l.index+1)}</div>
       <h2>${l.title}</h2><p>${l.intro}</p>
-      <div class="row"><button class="primary" data-do="start:${l.id}">${label} ${icon("arrow",18)}</button>
-      <span class="duration">${icon("clock",16)} ${saved ? (4-state.resume.step)+" left" : "5 min"}</span></div>
+      <div class="row"><button class="primary" data-do="start:${l.id}">${icon("play",15)} ${label}</button>
+      <span class="duration">${icon("clock",15)} ${saved ? (4-state.resume.step)+" left" : "5 min"}</span></div>
     </div>
   </section>
   <div class="section-head"><h2>Quick practice</h2></div>
-  <div class="quick-grid">${art.map((name,i) => `<button data-do="drill:${i}" class="quick ${colors[i]}">
-    <img src="art/${name}.svg" alt=""><span class="circle">${icon("arrow",17)}</span>
-    <strong>${skills[i]}</strong><span>${["Listen and repeat","Put the words in order","Choose the right tone"][i]}</span>
+  <div class="quick-grid">${skills.slice(0,3).map((name,i) => `<button data-do="drill:${i}" class="quick panel">
+    ${skillIcon(i)}<span class="chevron">${icon("next",16)}</span>
+    <strong>${name}</strong><span>${["Listen and repeat","Put the words in order","Choose the right tone"][i]}</span>
   </button>`).join("")}</div>
-  <div class="section-head"><h2>Phrase of the day</h2><button class="text" data-do="nav:phrases">Phrasebook ${icon("next",15)}</button></div>
+  <div class="section-head"><h2>Phrase of the day</h2><button class="text" data-do="nav:phrases">Phrasebook ${icon("next",13)}</button></div>
   ${phraseRow(phrase, true)}`;
 }
 
 function phraseRow(l, featured=false) {
-  return `<div class="phrase panel">
+  return `<div class="phrase panel${featured?" featured":""}">
     ${soundButton(l.id,"line:"+l.id,"","round","play")}
     <button class="phrase-line" data-do="practice:${l.id}" title="Practice this phrase">
-      <strong>“${l.line}”</strong><span>${featured ? l.title + " · " : ""}${l.tip.split(". ")[0].replace(/\.$/,"")}.</span>
-    </button>${bookmark(l)}</div>`;
+      <strong>“${l.line}”</strong><span>${l.title} <i></i> Listen for “${l.focus}”</span>
+    </button>${featured ? `<button class="practice-link" data-do="practice:${l.id}">Practice ${icon("next",12)}</button>` : ""}${bookmark(l)}</div>`;
 }
 
 function lessonRow(l, reviewing = false) {
@@ -141,7 +156,7 @@ function reviewPage() {
   const later = course.filter(l => state.reviews[l.id]?.due > day()).sort((a,b) => state.reviews[a.id].due.localeCompare(state.reviews[b.id].due));
   return header("Review","Revisit lessons at longer intervals as they get easier.") +
     (due().length ? `<h2>Ready today</h2><div class="panel">${due().map(l => lessonRow(l,true)).join("")}</div>` :
-    `<div class="panel empty"><img src="art/chat.svg" alt=""><h2>${later.length ? "You’re caught up" : "Build your review list"}</h2>
+    `<div class="panel empty"><div class="empty-icon">${icon("review",34)}</div><h2>${later.length ? "You’re caught up" : "Build your review list"}</h2>
       <p>${later.length ? "Come back on "+ state.reviews[later[0].id].due+" or get a little extra practice below." :
       "Finish a lesson and rate how it felt. Sayloop will bring it back for another round."}</p>
       <button class="primary" data-do="nav:course">Browse course ${icon("arrow",18)}</button></div>`) +
@@ -166,21 +181,56 @@ function progress() {
   const total = Object.values(state.days).reduce((a,b)=>a+b,0);
   const week = Array.from({length:7},(_,i) => shift(new Date(),i-6));
   const max = Math.max(state.goal,...week.map(d=>state.days[d]||0));
-  return header("Progress","A little practice out loud adds up.") +
+  return header("Progress","Your practice history and daily goal.") +
     `<div class="stats">${[[count(streak(state.days)),"Current streak"],[completed()+" / "+course.length,"Lessons completed"],[total,"Exercises finished"]].map(([n,t])=>
       `<div class="panel"><strong>${n}</strong><p>${t}</p></div>`).join("")}</div>
     <div class="section-head"><h2>Last seven days</h2><button class="text" data-do="nav:settings">Daily goal · ${state.goal} ${icon("next",15)}</button></div>
-    <div class="panel graph">${week.map(d => `<div><b>${state.days[d]||0}</b><i style="height:${Math.max(4,90*(state.days[d]||0)/max)}px"></i>
+    <div class="panel graph">${week.map(d => `<div><b>${state.days[d]||0}</b><i class="${state.days[d]?"":"quiet"}" style="height:${Math.max(4,90*(state.days[d]||0)/max)}px"></i>
       ${d === day() ? "Today" : new Date(d+"T12:00:00").toLocaleDateString("en-US",{weekday:"short"})}</div>`).join("")}</div>
-    <div class="section-head"><h2>Exercises by skill</h2></div><div class="panel">${skills.map((s,i)=>`<button class="lesson-row" data-do="drill:${i}">${s}<b class="row-label">${state.counts[i]}</b>${icon("next",17)}</button>`).join("")}</div>`;
+    <div class="section-head"><h2>Exercises by skill</h2></div><div class="panel">${skills.map((s,i)=>`<button class="lesson-row" data-do="drill:${i}">${skillIcon(i)}${s}<b class="row-label">${state.counts[i]}</b>${icon("next",17)}</button>`).join("")}</div>`;
 }
 
 function options(key, values) {
   return `<div class="options">${values.map(v=>`<button class="${state[key]===v?"selected":""}" aria-pressed="${state[key]===v}" data-do="${key}:${v}">${v}${key==="rate"?"×":""}</button>`).join("")}</div>`;
 }
 
+const appearances = {
+  system:["System","Follow your Mac’s appearance."],
+  light:["Light","Use a light background."],
+  dark:["Dark","Use a charcoal background."],
+  oled:["OLED","Use true black with subtle borders."]
+};
+const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+function refreshTheme() {
+  const mode = state.appearance;
+  document.documentElement.dataset.theme = mode==="system" ? (systemDark.matches?"dark":"light") : mode;
+}
+function changeAppearance(mode) {
+  if (!Object.hasOwn(appearances,mode)) return;
+  state.appearance = mode;
+  refreshTheme();
+  post({action:"appearance",mode});
+  save();
+  if (page==="settings" && !session) render();
+}
+
+function appearancePicker() {
+  return `<div class="setting appearance">
+    <div><strong>Appearance</strong><p>${appearances[state.appearance][1]}</p></div>
+    <div class="swatches" role="group" aria-label="Appearance">
+      ${Object.entries(appearances).map(([mode,[name]])=>`
+        <button aria-pressed="${mode===state.appearance}" data-do="appearance:${mode}">
+          <span class="preview ${mode}" aria-hidden="true"><i></i></span>${name}
+        </button>`).join("")}
+    </div>
+  </div>`;
+}
+systemDark.addEventListener("change",refreshTheme);
+refreshTheme();
+
 function settings() {
-  return header("Settings") + `<div class="panel">
+  return header("Settings") + `<div class="panel">${appearancePicker()}
     <div class="setting"><div><strong>Daily goal</strong><p>Exercises per day. One lesson has four.</p></div>${options("goal",[2,4,8,12])}</div>
     <div class="setting"><div><strong>Speaking speed</strong><p>Playback speed for the model voice.</p></div>${options("rate",[0.75,0.9,1,1.1])}</div>
     <div class="setting"><div><strong>Model voice</strong><p>US English system voice. Selected words use pronunciation hints on Mac. Results vary by voice.</p></div>${soundButton("preview","preview","Test voice")}</div>
@@ -189,7 +239,7 @@ function settings() {
     <div class="panel"><div class="setting"><div><strong>On this device</strong><p>Progress and bookmarks stay here. Recording is optional. Your Mac can also check words on demand if it supports offline recognition. Sayloop discards the take and transcript when you replace it or leave the exercise.</p></div></div>
     <div class="setting"><div><strong>${resetAsked ? "Delete all practice data?" : "Start over"}</strong><p>This clears progress, bookmarks and settings.</p></div>
     <div class="row">${resetAsked ? '<button class="text" data-do="cancel">Cancel</button>' : ""}<button class="danger" data-do="${resetAsked?"confirm":"reset"}">${resetAsked?"Delete all":"Reset data"}</button></div></div></div>
-    <p class="version">Sayloop 1.0 · Open source under the MIT License</p>`;
+    <p class="version">Sayloop 1.1 · MIT License</p>`;
 }
 
 function start(l, kind="start", step=0) {
@@ -235,7 +285,7 @@ function finished() {
   const next = kind === "review" ? due()[0] : course.find(entry => !state.reviews[entry.id]);
   const label = single ? "Exercise complete" : kind==="review" ? "Review complete" : "Lesson complete";
   const date = single ? "" : new Date(state.reviews[l.id].due+"T12:00:00").toLocaleDateString("en-US",{month:"long",day:"numeric"});
-  return `<div class="finish panel"><div class="finish-art"><img src="art/groove.svg" alt=""></div>
+  return `<div class="finish panel"><div class="finish-art"><span>${icon("check",36)}</span></div>
     <div class="eyebrow">${label}</div><h1>${l.title}</h1><p>${single?"Try the phrase once more without looking at it.":"Your next review is on "+date+"."}</p>
     <div class="badge">${icon("check",16)} ${activity()} / ${state.goal} exercises today</div>
     <div class="row"><button class="secondary" data-do="exit">Done</button>
@@ -256,6 +306,24 @@ function wordCheck() {
     <p>${next}</p><small>Automatic captions can miss words, especially contractions and numbers.</small></div></div>`;
 }
 
+function takeWave() {
+  if (!gotTake || !samples.length) return "";
+  const points = 120;
+  const levels = Array.from({length:points},(_,i)=>{
+    const start = Math.floor(i*samples.length/points);
+    const end = Math.floor((i+1)*samples.length/points);
+    if (samples.length < points) {
+      const index = (samples.length-1)*i/(points-1);
+      const a = samples[Math.floor(index)].db, b = samples[Math.ceil(index)].db;
+      return {db:a+(b-a)*(index%1)};
+    }
+    const peak = Math.max(...samples.slice(start,end).map(s=>s.db));
+    return {db:peak};
+  });
+  const bars = waveform(levels);
+  return `<div id="take-wave" aria-hidden="true"><div>${bars}</div><div>${bars}</div></div>`;
+}
+
 function recorder() {
   const active = playing === "recording", pending = playing === "request";
   const feedback = gotTake ? timing(samples) : null;
@@ -266,7 +334,7 @@ function recorder() {
     ${gotTake && session.step===0 ? soundButton("compare","compare","Model then me","listen","loop") : ""}
     ${gotTake && studio ? `<button class="listen" data-do="transcribe">${playing==="checking"?"Cancel word check":"Check words on Mac"}</button>` : ""}
     ${!gotTake && !active && !pending ? '<small>Optional · Up to 30 seconds</small>' : ""}
-  </div>${active ? '<div id="meter"></div>' : ""}
+  </div>${active ? '<div id="meter"></div>' : takeWave()}
   ${feedback ? `<div class="feedback">${feedback.duration ? `<strong>${feedback.duration.toFixed(1)}s · ${feedback.pauses} long pause${feedback.pauses===1?"":"s"}</strong> ` : ""}${feedback.message}</div>` : ""}
   ${wordCheck()}
   ${audioError ? `<p class="error" role="alert">${audioError}</p>` : ""}`;
@@ -275,7 +343,7 @@ function recorder() {
 function updateAudio() {
   document.querySelectorAll("[data-sound]").forEach(el=>{
     const active = playing===el.dataset.sound;
-    el.querySelector("svg").outerHTML = icon(active?"stop":el.dataset.symbol,20);
+    el.querySelector("svg").outerHTML = icon(active?"stop":el.dataset.symbol,18);
     el.classList.toggle("playing",active);
     el.setAttribute("aria-pressed",String(active));
     el.disabled = ["recording","request"].includes(playing);
@@ -315,7 +383,7 @@ function build(l) {
   const tile = (index,picked) => `<button class="tile" data-do="${picked ? "remove" : "pick"}:${index}"
     ${correct ? "disabled" : ""}>${l.chunks[index]}${picked && !correct ? icon("x",14):""}</button>`;
   return `<h2>Build the sentence</h2><p>${l.task}</p>
-    <div class="tray ${correct ? "right" : ""}">${s.picked.map(i=>tile(i,true)).join("")||"Choose the chunks in order"}</div>
+    <div class="tray ${correct ? "right" : ""}">${s.picked.map(i=>tile(i,true)).join("")||"Select the words in order"}</div>
     <div class="tiles">${s.order.filter(i=>!s.picked.includes(i)).map(i=>tile(i,false)).join("")}</div>
     ${correct ? soundButton("frame","frame","Hear the sentence") + hint("Nicely put", l.frame) + forward() :
     `${s.checked ? hint("Try this order",l.chunks.join(" ")+" Tap a chunk to return it to the tray.") : ""}
@@ -327,7 +395,8 @@ function tone(l) {
   const answer = l.answers[session.choice];
   return `<h2>What would you say?</h2><p>${l.scene}</p><div class="answers">${l.answers.map((a,i)=>
     `<button class="answer ${session.choice===i ? a.best?"right":"retry":""}" data-do="choose:${i}"><span>${String.fromCharCode(65+i)}</span>${a.text}</button>`).join("")}</div>
-    ${answer ? soundButton("answer","answer","Hear this reply") + hint(answer.best?"Good fit":"Try another reply",answer.why) : ""}
+    ${answer ? `<div class="hint reply-hint">${icon(answer.best?"check":"info",18)}<div><strong>${answer.best?"Good fit":"Try another reply"}</strong><p>${answer.why}</p></div>
+      ${soundButton("answer","answer","","round","volume")}</div>` : ""}
     ${answer?.best ? forward() : ""}`;
 }
 
@@ -349,22 +418,28 @@ function exercise() {
   if (session.finished) return finished();
   const {l,step,kind} = session;
   const single = ["practice","drill"].includes(kind);
-  return `<div class="exercise">
+  return `<div class="exercise step-${step}">
     <div class="session-top">${square("back","Leave exercise","exit")}<strong>${l.title}</strong>
       ${single ? '<span class="badge">Quick practice</span>' : `<div class="steps">${skills.map((_,i)=>`<i class="${i<=step?"lit":""}"></i>`).join("")}</div><b>${step+1} / 4</b>`}</div>
-    <div class="panel practice"><div class="eyebrow">${skills[step]}</div>
+    <div class="panel practice"><div class="practice-label">${skillIcon(step)}${skills[step]}</div>
       ${[shadow,build,tone,respond][step](l)}</div>
-    ${step===0 ? '<small class="note">The model uses a US English system voice. Pronunciation hints vary by voice.</small>' : ""}
+    ${step===0 ? '<small class="note">US English system voice · Pronunciation hints vary by voice</small>' : ""}
   </div>`;
 }
 
 function render(top=false) {
+  const focused = document.activeElement?.dataset.do;
   sidebar();
   main.innerHTML = '<div class="content">'+(session ? exercise() :
     ({today,course:library,review:reviewPage,phrases:phrasebook,progress,settings})[page]())+'</div>';
   if (page==="phrases" && !session) document.querySelector("#search").value = search;
   if (top) main.scrollTop=0;
   updateAudio();
+  if (top) {
+    main.querySelector(".content").classList.add("enter");
+  } else if (focused) {
+    document.querySelector(`[data-do="${focused}"]`)?.focus({preventScroll:true});
+  }
 }
 
 function drill(i) {
@@ -376,6 +451,10 @@ function act(command) {
   const i = Number(key), s = session, l = s?.l;
   switch (action) {
     case "nav": return navigate(key);
+    case "toggle": return window.nativeSidebar ? post({action:"toggle"}) : setSidebar(!aside.hidden);
+    case "find": return openPage("search");
+    case "appearance": return changeAppearance(key);
+    case "close": return finder.close();
     case "exit": return navigate(page);
     case "start": case "practice": case "review": return start(byID(key),action);
     case "drill": return drill(i);
@@ -415,19 +494,89 @@ function act(command) {
     case "cancel": resetAsked=false; break;
     case "confirm":
       state = fresh();
+      refreshTheme();
+      post({action:"appearance",mode:state.appearance});
       if (studio) post({action:"clear"}); else localStorage.removeItem("sayloop");
       toast("Practice data cleared");
       return navigate("today");
     default: return;
   }
   render();
+  if (["reveal","check","choose"].includes(action)) {
+    main.querySelector(".practice")?.lastElementChild?.scrollIntoView({block:"nearest"});
+  }
 }
 
+const finder = document.querySelector("#finder");
+const query = document.querySelector("#query");
+const matches = document.querySelector("#matches");
+let activeMatch = 0;
+
+function showMatches() {
+  const value = query.value.toLowerCase().trim();
+  const list = course.filter(l=>[l.title,l.line,l.focus,units[l.unit][0]].join(" ").toLowerCase().includes(value));
+  matches.innerHTML = list.length ? list.map((l,i)=>`<button class="result" data-do="start:${l.id}">
+    <span class="number">${pad(l.index+1)}</span><span><b>${l.title}</b><small>${l.line}</small></span>
+    ${icon("next",15)}</button>`).join("") : '<p>No matching lessons or phrases.</p>';
+  activeMatch = 0;
+  highlightMatch();
+}
+
+function highlightMatch() {
+  const buttons = [...matches.querySelectorAll(".result")];
+  buttons.forEach((b,i)=>b.classList.toggle("highlight",i===activeMatch));
+  buttons[activeMatch]?.scrollIntoView({block:"nearest"});
+}
+
+function openPage(target) {
+  if (target === "search") {
+    if (finder.open) return query.focus();
+    if (playing) { silence(); updateAudio(); }
+    query.value = "";
+    finder.showModal();
+    showMatches();
+    query.focus();
+  } else if (nav[target]) {
+    finder.close();
+    navigate(target);
+  }
+}
+
+query.addEventListener("input",showMatches);
+query.addEventListener("keydown", e=>{
+  const total = matches.children.length;
+  if (e.key==="Enter") {
+    e.preventDefault();
+    matches.querySelector(".highlight")?.click();
+  } else if (["ArrowUp","ArrowDown"].includes(e.key)) {
+    e.preventDefault();
+    activeMatch = (activeMatch+(e.key==="ArrowUp"?-1:1)+total)%total;
+    highlightMatch();
+  }
+});
+finder.addEventListener("click", e=>{
+  if (e.target!==finder) return;
+  const rect=finder.getBoundingClientRect();
+  if (e.clientX<rect.left || e.clientX>rect.right || e.clientY<rect.top || e.clientY>rect.bottom) finder.close();
+});
+document.querySelector("#lens").innerHTML=icon("search",21);
+setSidebar(!!window.sidebarHidden);
+
+document.body.insertAdjacentHTML("beforeend",square("sidebar","Show sidebar","toggle","restore"));
 document.addEventListener("click", event => {
   const button = event.target.closest("button[data-do]");
-  if (button && !button.disabled) act(button.dataset.do);
+  if (button && !button.disabled) {
+    if (finder.open && button.closest("#matches")) finder.close();
+    act(button.dataset.do);
+  }
 });
 document.addEventListener("keydown", e=>{
+  if (!window.nativeSidebar && (e.metaKey || e.ctrlKey)) {
+    if (e.key.toLowerCase()==="k") { e.preventDefault(); return openPage("search"); }
+    if (e.key===",") { e.preventDefault(); return openPage("settings"); }
+    if (/^[1-5]$/.test(e.key)) { e.preventDefault(); return openPage(Object.keys(nav)[Number(e.key)-1]); }
+  }
+  if (finder.open) return;
   if (e.key==="Escape") {
     if (playing) { silence(); updateAudio(); }
     else if (session || page==="settings") navigate(session?page:"today");
@@ -446,6 +595,15 @@ setInterval(()=>{
 
 window.smokeTest = () => {
   if (!document.querySelector(".hero")) return false;
+  changeAppearance("oled");
+  if (getComputedStyle(document.documentElement).backgroundColor!=="rgb(0, 0, 0)") return false;
+  changeAppearance("system");
+  if (window.nativeSidebar && !aside.hidden) return false;
+  openPage("search");
+  query.value = "iced coffee";
+  showMatches();
+  if (matches.querySelector(".highlight")?.dataset.do!=="start:coffee") return false;
+  finder.close();
   act("start:coffee");
   act("next");
   for (let i=0;i<4;i++) act("pick:"+i);

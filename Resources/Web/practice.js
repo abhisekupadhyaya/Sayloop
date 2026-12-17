@@ -9,7 +9,7 @@ function shift(date, amount) {
 }
 
 function fresh() {
-  return {goal: 4, rate: 1, days: {}, saved: [], reviews: {}, resume: null, counts: [0,0,0,0], drills: [0,0,0,0]};
+  return {appearance: "system", goal: 4, rate: 1, days: {}, saved: [], reviews: {}, resume: null, counts: [0,0,0,0], drills: [0,0,0,0]};
 }
 
 function streak(days, today = new Date()) {
