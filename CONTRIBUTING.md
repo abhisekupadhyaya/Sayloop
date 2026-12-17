@@ -4,7 +4,7 @@ Small fixes, new examples and accessibility improvements are welcome. Open an is
 
 ## Project map
 
-- `Sources/Sayloop/main.swift` creates the AppKit window, loads local WebKit content and handles preferences.
+- `Sources/Sayloop/Application.swift` creates the AppKit window, loads local WebKit content and handles preferences.
 - `Sidebar.swift` renders the native SwiftUI sidebar over the system sidebar material. The browser preview supplies a matching HTML sidebar.
 - `Studio.swift` manages AVFoundation playback, the level meter and one temporary recording. `WordChecker.swift` handles optional on-device speech recognition.
 - `Resources/Web/app.js` renders the interface. `audio.js` sends commands to Swift and supports a browser preview. Audio events are paired with a request ID so old callbacks can be ignored.
