@@ -13,6 +13,7 @@
     <key>LSMinimumSystemVersion</key><string>13.0</string>
     <key>LSApplicationCategoryType</key><string>public.app-category.education</string>
     <key>NSMicrophoneUsageDescription</key><string>Record a short practice take to hear your phrasing and check your timing. Takes stay on this Mac and are discarded when you leave the exercise.</string>
+    <key>NSSpeechRecognitionUsageDescription</key><string>Check which words your Mac heard in this take. Sayloop only uses on-device recognition and discards the transcript when you leave the exercise.</string>
     <key>NSHighResolutionCapable</key><true/>
     <key>NSPrincipalClass</key><string>NSApplication</string>
 </dict>

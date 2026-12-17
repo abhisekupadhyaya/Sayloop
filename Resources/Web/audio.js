@@ -4,6 +4,7 @@ const post = message => studio?.postMessage(message);
 let playing = "", audioID = 0, samples = [], gotTake = false, audioError = "";
 let browserAudio = null, browserStream = null, browserRecorder = null;
 let meter = null, context = null, takeURL = null;
+let transcript = null;
 
 function studioEvent(event) {
   if (event.type === "settings") return navigate("settings");
@@ -17,6 +18,7 @@ function studioEvent(event) {
     return;
   }
   if (event.type === "take") gotTake = true;
+  if (event.type === "transcript") transcript = event;
   if (event.type === "error") {
     audioError = event.message;
     if (!session || ![0,3].includes(session.step)) toast(audioError);
@@ -44,9 +46,20 @@ function silence(clear = false) {
   if (clear) {
     if (takeURL) URL.revokeObjectURL(takeURL);
     takeURL = null;
+    transcript = null;
     gotTake = false;
     samples = [];
   }
+}
+
+function transcribe() {
+  const active = playing === "checking";
+  silence();
+  if (!active && gotTake && studio) {
+    playing = "checking";
+    post({action:"transcribe", id:audioID});
+  }
+  updateAudio();
 }
 
 function play(key, text, hints={}, speed=state.rate) {

@@ -62,3 +62,11 @@ test("Timing trims quiet edges and counts internal gaps", () => {
   assert.match(timing([]).message,/Very little/);
   assert.match(timing(samples.map(s=>({...s,db:-65}))).message,/Very little/);
 });
+
+test("Word feedback handles contractions, gaps, repeats and extra words", () => {
+  const {missedWords}=require("../Resources/Web/practice.js");
+  assert.deepEqual(missedWords("I’m all set, thanks!", "Well I'm all set thanks."),[]);
+  assert.deepEqual(missedWords("Can I get a coffee?", "can I get coffee"),["a"]);
+  assert.deepEqual(missedWords("The door is open, but the door sticks.", "The door is open but sticks"),["the","door"]);
+  assert.deepEqual(missedWords("No way!", ""),["no","way"]);
+});

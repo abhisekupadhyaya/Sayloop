@@ -1,5 +1,6 @@
 import AVFoundation
 import Foundation
+import Speech
 
 /// The current exercise owns one short take. Playback uses memory after recording.
 final class Studio: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate {
@@ -10,6 +11,7 @@ final class Studio: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate
     private var timer: Timer?
     private var take: Data?
     private var player: AVAudioPlayer?
+    private let checker = WordChecker()
     private var request = 0
     private var token = 0
     private let file = FileManager.default.temporaryDirectory.appendingPathComponent("sayloop-\(UUID()).caf")
@@ -38,6 +40,13 @@ final class Studio: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate
         case "reset": take = nil
         case "speak": speak(payload)
         case "record": askToRecord()
+        case "transcribe":
+            guard let take = take else { return }
+            let current = request
+            checker.check(take, file: file) { [weak self] result in
+                guard let self = self, self.request == current else { return }
+                self.report("transcript", result)
+            }
         case "replay":
             do {
                 guard let take = take else { throw StudioError.noTake }
@@ -54,6 +63,7 @@ final class Studio: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate
 
     private func stop() {
         request += 1
+        checker.cancel()
         timer?.invalidate()
         timer = nil
         recorder?.stop()

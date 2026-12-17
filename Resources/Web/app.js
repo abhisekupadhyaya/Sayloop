@@ -186,7 +186,7 @@ function settings() {
     <div class="setting"><div><strong>Model voice</strong><p>US English system voice. Selected words use pronunciation hints on Mac. Results vary by voice.</p></div>${soundButton("preview","preview","Test voice")}</div>
     </div>
     <div class="section-head"><h2>Privacy & data</h2></div>
-    <div class="panel"><div class="setting"><div><strong>On this device</strong><p>Progress and bookmarks stay here. Recording is optional. Each take is discarded when you replace it or leave the exercise. Feedback uses volume and timing only.</p></div></div>
+    <div class="panel"><div class="setting"><div><strong>On this device</strong><p>Progress and bookmarks stay here. Recording is optional. Your Mac can also check words on demand if it supports offline recognition. Sayloop discards the take and transcript when you replace it or leave the exercise.</p></div></div>
     <div class="setting"><div><strong>${resetAsked ? "Delete all practice data?" : "Start over"}</strong><p>This clears progress, bookmarks and settings.</p></div>
     <div class="row">${resetAsked ? '<button class="text" data-do="cancel">Cancel</button>' : ""}<button class="danger" data-do="${resetAsked?"confirm":"reset"}">${resetAsked?"Delete all":"Reset data"}</button></div></div></div>
     <p class="version">Sayloop 1.0 · Open source under the MIT License</p>`;
@@ -243,6 +243,19 @@ function finished() {
       next ? `<button class="primary" data-do="${kind==="review"?"review":"start"}:${next.id}">Next ${kind==="review"?"review":"lesson"} ${icon("arrow",18)}</button>` : ""}</div></div>`;
 }
 
+function wordCheck() {
+  if (!transcript) return "";
+  const node = document.createElement("div");
+  node.textContent = transcript.text || transcript.message || "No words detected.";
+  if (!transcript.text) return `<p class="feedback">${node.innerHTML}</p>`;
+  const gaps = missedWords(session.l.line,transcript.text);
+  const next = session.step===3 ? "Play it back. Did you get your point across?" :
+    gaps.length ? "Listen again for “"+gaps.slice(0,4).join("”, “")+"”." :
+    "All the target words came through. Listen for the rhythm next.";
+  return `<div class="hint">${icon("mic",18)}<div><strong>Your Mac heard</strong><p>“${node.innerHTML}”</p>
+    <p>${next}</p><small>Automatic captions can miss words, especially contractions and numbers.</small></div></div>`;
+}
+
 function recorder() {
   const active = playing === "recording", pending = playing === "request";
   const feedback = gotTake ? timing(samples) : null;
@@ -250,9 +263,11 @@ function recorder() {
     <button class="record ${active?"live":""}" data-do="record">${icon(active||pending?"stop":"mic",18)}${active?"Stop recording":pending?"Cancel":gotTake?"Try again":"Record yourself"}</button>
     ${active ? '<span id="clock">0.0 / 30s</span>' : ""}
     ${gotTake ? soundButton("replay","replay","My take","listen","play") : ""}
+    ${gotTake && studio ? `<button class="listen" data-do="transcribe">${playing==="checking"?"Cancel word check":"Check words on Mac"}</button>` : ""}
     ${!gotTake && !active && !pending ? '<small>Optional · Up to 30 seconds</small>' : ""}
   </div>${active ? '<div id="meter"></div>' : ""}
   ${feedback ? `<div class="feedback">${feedback.duration ? `<strong>${feedback.duration.toFixed(1)}s · ${feedback.pauses} long pause${feedback.pauses===1?"":"s"}</strong> ` : ""}${feedback.message}</div>` : ""}
+  ${wordCheck()}
   ${audioError ? `<p class="error" role="alert">${audioError}</p>` : ""}`;
 }
 
@@ -381,6 +396,7 @@ function act(command) {
     case "frame": return play(action,l.chunks.join(" "));
     case "preview": return play("preview",course[0].line);
     case "record": return record();
+    case "transcribe": return transcribe();
     case "replay": return replay();
     case "pick": s.picked.push(i); s.checked=false; break;
     case "remove": s.picked=s.picked.filter(n=>n!==i); s.checked=false; break;

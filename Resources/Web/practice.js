@@ -53,4 +53,25 @@ function timing(samples) {
   return {duration, pauses, message};
 }
 
-if (typeof module !== "undefined") module.exports = {day, shift, fresh, streak, schedule, shuffle, timing};
+if (typeof module !== "undefined") module.exports = {day, shift, fresh, streak, schedule, shuffle, timing, missedWords};
+
+// Match words in sequence so a single skipped word doesn't shift the entire line.
+function missedWords(line, transcript) {
+  const words = s => s.toLowerCase().replace(/[’']/g,"").match(/[a-z0-9]+/g) || [];
+  const target = words(line);
+  const heard = words(transcript).slice(0,200);
+  const grid = Array.from({length:target.length+1},()=>Array(heard.length+1).fill(0));
+  for (let i=1; i<=target.length; i++) {
+    for (let j=1; j<=heard.length; j++) {
+      grid[i][j] = target[i-1]===heard[j-1] ? 1+grid[i-1][j-1] : Math.max(grid[i-1][j],grid[i][j-1]);
+    }
+  }
+  const missed = [];
+  let i=target.length, j=heard.length;
+  while (i) {
+    if (j && target[i-1]===heard[j-1]) { i--; j--; }
+    else if (j && grid[i][j-1]>grid[i-1][j]) j--;
+    else missed.unshift(target[--i]);
+  }
+  return missed;
+}

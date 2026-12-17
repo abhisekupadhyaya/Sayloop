@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   mac:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
@@ -20,8 +20,8 @@ jobs:
       - run: Scripts/build.sh
       - name: Run the bundled app in WebKit
         run: dist/Sayloop.app/Contents/MacOS/Sayloop --smoke-test
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
-          name: Sayloop-macOS
+          archive: false
           path: dist/Sayloop-macOS.zip
           if-no-files-found: error
