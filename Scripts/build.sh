@@ -1,0 +1,35 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+if [[ "$(uname)" != Darwin ]]; then
+    echo "Building Sayloop requires macOS with Xcode Command Line Tools." >&2
+    exit 1
+fi
+
+app="$PWD/dist/Sayloop.app"
+resources="$app/Contents/Resources"
+mkdir -p "$app/Contents/MacOS" "$resources"
+scratch="$(mktemp -d)"
+trap 'rm -rf "$scratch"' EXIT
+for arch in arm64 x86_64; do
+    swift build -c release --arch "$arch" --product Sayloop
+    bin="$(swift build -c release --arch "$arch" --show-bin-path)"
+    cp "$bin/Sayloop" "$scratch/Sayloop-$arch"
+done
+lipo -create "$scratch"/Sayloop-* -output "$app/Contents/MacOS/Sayloop"
+lipo "$app/Contents/MacOS/Sayloop" -verify_arch arm64 x86_64
+install -m 644 Resources/Info.plist "$app/Contents/Info.plist"
+install -m 644 LICENSE "$resources/LICENSE"
+mkdir -p "$resources/Web"
+rsync -a --delete --exclude '.DS_Store' Resources/Web/ "$resources/Web/"
+mkdir "$scratch/AppIcon.iconset"
+for size in 16 32 128 256 512; do
+    sips -z "$size" "$size" Resources/AppIcon.png --out "$scratch/AppIcon.iconset/icon_${size}x${size}.png" >/dev/null
+    double=$((size * 2))
+    sips -z "$double" "$double" Resources/AppIcon.png --out "$scratch/AppIcon.iconset/icon_${size}x${size}@2x.png" >/dev/null
+done
+iconutil -c icns "$scratch/AppIcon.iconset" -o "$resources/AppIcon.icns"
+codesign --force --sign "${SIGNING_IDENTITY:--}" "$app"
+codesign --verify --strict "$app"
+ditto -c -k --keepParent "$app" dist/Sayloop-macOS.zip
+echo "$app"

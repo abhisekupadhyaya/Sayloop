@@ -1,0 +1,27 @@
+name: Test and build
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: node --test Tests/*.test.cjs
+      - run: Scripts/build.sh
+      - name: Run the bundled app in WebKit
+        run: dist/Sayloop.app/Contents/MacOS/Sayloop --smoke-test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Sayloop-macOS
+          path: dist/Sayloop-macOS.zip
+          if-no-files-found: error

@@ -1,0 +1,160 @@
+import AVFoundation
+import Foundation
+
+/// The current exercise owns one short take. Playback uses memory after recording.
+final class Studio: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate {
+    private let send: ([String: Any]) -> Void
+    private let synth = AVSpeechSynthesizer()
+    private var utterance: AVSpeechUtterance?
+    private var recorder: AVAudioRecorder?
+    private var timer: Timer?
+    private var take: Data?
+    private var player: AVAudioPlayer?
+    private var request = 0
+    private var token = 0
+    private let file = FileManager.default.temporaryDirectory.appendingPathComponent("sayloop-\(UUID()).caf")
+
+    init(send: @escaping ([String: Any]) -> Void) {
+        self.send = send
+        super.init()
+        synth.delegate = self
+    }
+
+    private func report(_ type: String, _ values: [String: Any] = [:]) {
+        var info = values
+        info["type"] = type
+        info["id"] = token
+        send(info)
+    }
+
+    func handle(_ action: String, payload: [String: Any]) {
+        if action == "finish" {
+            if recorder != nil { finish() } else { stop(); report("idle") }
+            return
+        }
+        stop()
+        token = payload["id"] as? Int ?? 0
+        switch action {
+        case "reset": take = nil
+        case "speak": speak(payload)
+        case "record": askToRecord()
+        case "replay":
+            do {
+                guard let take = take else { throw StudioError.noTake }
+                let playback = try AVAudioPlayer(data: take)
+                playback.delegate = self
+                player = playback
+                guard playback.play() else { throw StudioError.noTake }
+            } catch { report("error", ["message": "Couldn’t play this take. Please record again."]) }
+        default: break
+        }
+    }
+
+    private enum StudioError: Error { case noTake, noInput }
+
+    private func stop() {
+        request += 1
+        timer?.invalidate()
+        timer = nil
+        recorder?.stop()
+        recorder = nil
+        try? FileManager.default.removeItem(at: file)
+        player?.stop()
+        player = nil
+        utterance = nil
+        synth.stopSpeaking(at: .immediate)
+    }
+
+    func reset() {
+        stop()
+        take = nil
+    }
+
+    private func speak(_ payload: [String: Any]) {
+        guard let text = payload["text"] as? String, !text.isEmpty, text.count <= 500,
+              let voice = AVSpeechSynthesisVoice(language: "en-US") else {
+            report("error", ["message": "Please install a US English system voice in macOS Accessibility settings."])
+            return
+        }
+        let line = NSMutableAttributedString(string: text)
+        if let hints = payload["hints"] as? [String: String] {
+            for (word, ipa) in hints where !word.isEmpty && ipa.count < 64 {
+                let range = (text as NSString).range(of: word, options: .caseInsensitive)
+                if range.location != NSNotFound {
+                    line.addAttribute(NSAttributedString.Key(rawValue: AVSpeechSynthesisIPANotationAttribute),
+                                      value: ipa, range: range)
+                }
+            }
+        }
+        let phrase = AVSpeechUtterance(attributedString: line)
+        phrase.voice = voice
+        let rate = max(0.65, min(1.2, payload["rate"] as? Double ?? 1.0))
+        phrase.rate = AVSpeechUtteranceDefaultSpeechRate * Float(rate)
+        utterance = phrase
+        synth.speak(phrase)
+    }
+
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        DispatchQueue.main.async {
+            if self.utterance === utterance { self.utterance = nil; self.report("idle") }
+        }
+    }
+
+    func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+        DispatchQueue.main.async {
+            if self.player === player { self.player = nil; self.report("idle") }
+        }
+    }
+
+    private func askToRecord() {
+        let current = request
+        AVCaptureDevice.requestAccess(for: .audio) { [weak self] allowed in
+            DispatchQueue.main.async {
+                guard let self = self, current == self.request else { return }
+                guard allowed else {
+                    self.report("error", ["message": "Allow Sayloop in System Settings → Privacy & Security → Microphone, or practice aloud without recording."])
+                    return
+                }
+                self.start()
+            }
+        }
+    }
+
+    private func start() {
+        do {
+            let input = try AVAudioRecorder(url: file, settings: [
+                AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: 22050,
+                AVNumberOfChannelsKey: 1, AVLinearPCMBitDepthKey: 16,
+                AVLinearPCMIsFloatKey: false, AVLinearPCMIsBigEndianKey: false
+            ])
+            input.isMeteringEnabled = true
+            guard input.record() else { throw StudioError.noInput }
+            recorder = input
+            report("recording")
+            timer = Timer.scheduledTimer(withTimeInterval: 0.08, repeats: true) { [weak self] _ in
+                guard let self = self, let input = self.recorder else { return }
+                input.updateMeters()
+                let seconds = input.currentTime
+                self.report("level", ["db": input.averagePower(forChannel: 0), "seconds": seconds])
+                if seconds >= 30 || !input.isRecording { self.finish() }
+            }
+        } catch {
+            stop()
+            report("error", ["message": "Check your microphone in Sound settings and try again."])
+        }
+    }
+
+    private func finish() {
+        timer?.invalidate()
+        timer = nil
+        recorder?.stop()
+        recorder = nil
+        defer { try? FileManager.default.removeItem(at: file) }
+        guard let bytes = try? Data(contentsOf: file), bytes.count > 512 else {
+            report("error", ["message": "No sound captured. Check your input and try again."])
+            return
+        }
+        take = bytes
+        report("take")
+    }
+}
