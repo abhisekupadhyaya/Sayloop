@@ -29,6 +29,7 @@ for size in 16 32 128 256 512; do
     sips -z "$double" "$double" Resources/AppIcon.png --out "$scratch/AppIcon.iconset/icon_${size}x${size}@2x.png" >/dev/null
 done
 iconutil -c icns "$scratch/AppIcon.iconset" -o "$resources/AppIcon.icns"
+install -m 644 "$scratch/AppIcon.iconset/icon_128x128.png" "$resources/SidebarMark.png"
 codesign --force --sign "${SIGNING_IDENTITY:--}" "$app"
 codesign --verify --strict "$app"
 ditto -c -k --keepParent "$app" dist/Sayloop-macOS.zip

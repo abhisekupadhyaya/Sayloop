@@ -73,14 +73,20 @@ private struct SidebarRow: View {
 struct PracticeSidebar: View {
     @ObservedObject var model: SidebarState
     @State private var hovering = false
+    // Loading a bundled raster avoids an Icon Services lookup on the main thread.
+    private static let mark = Bundle.main.url(forResource: "SidebarMark", withExtension: "png")
+        .flatMap { NSImage(contentsOf: $0) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 6) {
                 Button { model.choose("today") } label: {
                     HStack(spacing: 6) {
-                        Image(nsImage: NSApp.applicationIconImage)
-                            .resizable().frame(width: 36, height: 36)
+                        if let mark = Self.mark {
+                            Image(nsImage: mark).resizable().frame(width: 36, height: 36)
+                        } else {
+                            Image(systemName: "waveform").frame(width: 36, height: 36)
+                        }
                         Text("Sayloop").font(.system(size: 19, weight: .bold)).tracking(-0.55)
                     }
                 }.buttonStyle(.plain)
