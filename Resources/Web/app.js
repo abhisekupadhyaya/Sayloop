@@ -329,13 +329,14 @@ function accentFeedback() {
   }
   const title = match.close ? "Two close matches" : "Closest pattern";
   const result = match.close ? match.closest+" and "+match.next : match.closest;
+  const rank = match.close && match.usRank <= 2 ? "US English · Close match" : "US English ranked "+match.usRank+" of 16";
   const seconds = accentResult.seconds;
   const pace = !session && Number.isFinite(seconds) ? (seconds > 9.5 ?
     "Your reading ran longer than the 7.9s example. Try joining “grab a” in one beat." : seconds < 6.5 ?
     "Your reading finished ahead of the 7.9s example. Give “farther” and “dark” a little space." :
     "Your timing is close to the 7.9s example. Play both takes and listen to the R in “door is.”") : "";
   return `<div class="accent-result finding" role="status">
-    <div class="practice-label">${icon("wave",18)}${title}<span>US English ranked ${match.usRank} of 16</span></div>
+    <div class="practice-label">${icon("wave",18)}${title}<span>${rank}</span></div>
     <h3>${result}</h3>
     <p>${match.close ? "The two are too close to separate. Try another take at a natural pace." :
       "Next closest · "+match.next}</p>

@@ -6,7 +6,7 @@ Sayloop ships a Core ML conversion of the [CommonAccent ECAPA-TDNN classifier](h
 
 The model compares English speech against 16 broad training labels. These labels are incomplete and uneven in scope. They can group many different speakers together. A result describes similarities in this recording only. It cannot establish a speaker’s origin, distinguish local accents within the US or measure how well someone speaks. Background noise, room acoustics, microphone, word choice and individual voice characteristics can all affect the result. Use the paired examples to practice specific sounds.
 
-The input is a mono 16 kHz waveform, with 64,000 float32 samples per window. The export includes a fixed Fourier convolution, 80 log mel filters, sentence mean subtraction, the encoder and the cosine classification head. Only the encoder convolutions use reduced precision. The app checks audio levels and duration, then averages the output across up to five four-second windows spread across the recording. These level checks can still admit music and other non-speech sounds. The output order matches the pinned model’s `accent_encoder.txt`.
+The input is a mono 16 kHz waveform, with 64,000 float32 samples per window. The export includes a fixed Fourier convolution, 80 log mel filters, sentence mean subtraction, the encoder and the cosine classification head. Only the encoder convolutions use reduced precision. The app checks audio levels and duration, then averages the output across up to five four-second windows spread across the recording. A two-second target stride includes speech across window boundaries. These level checks can still admit music and other non-speech sounds. The output order matches the pinned model’s `accent_encoder.txt`.
 
 The interface withholds a match below a maximum similarity of 0.32 and shows two close matches when the gap is under 0.08. These are display heuristics. The scores are uncalibrated and the UI never converts them to percentages. The US rank only describes the order of the 16 similarities. Timing feedback comes from the measured audio span, independent of the classifier.
 
@@ -26,7 +26,7 @@ done
 python Scripts/export_accent.py "$assets"
 ```
 
-The exporter checks the input digests and compares its feature extraction with SpeechBrain before conversion. On macOS, the packaged smoke test compares all 16 Core ML outputs for the first four seconds of the included passage with SpeechBrain reference values. It also tests a longer reading and rejection of short, silent and constant input. These tests validate conversion. They do not measure accuracy on new voices.
+The exporter checks the input digests and compares its feature extraction with SpeechBrain before conversion. On macOS, the packaged smoke test compares all 16 Core ML outputs for the first four seconds of the included passage with SpeechBrain reference values. It writes the full example through the same CAF format used for microphone recordings and checks all 16 averaged outputs against the original network. It also checks rejection of short, silent and constant input. These tests validate conversion. They do not measure accuracy on new voices.
 
 ## Spoken examples
 

@@ -31,6 +31,12 @@ actor AccentModel {
     private static let length = 4 * rate
     private static let categories = 16
 
+    static var recordingSettings: [String: Any] {
+        [AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: rate,
+         AVNumberOfChannelsKey: 1, AVLinearPCMBitDepthKey: 16,
+         AVLinearPCMIsFloatKey: false, AVLinearPCMIsBigEndianKey: false]
+    }
+
     static func read(_ url: URL) throws -> [Float] {
         let file = try AVAudioFile(forReading: url)
         let format = file.processingFormat
@@ -90,7 +96,9 @@ actor AccentModel {
 
         let start = min(max(0, first * frame - frame * 2), samples.count - Self.length)
         let end = max(start, min(samples.count, (last + 3) * frame) - Self.length)
-        let count = min(5, 1 + Int(ceil(Double(end - start) / Double(Self.length))))
+        // Overlap adjacent windows to include words across a four-second boundary.
+        let hop = Self.length / 2
+        let count = min(5, 1 + (end - start + hop - 1) / hop)
         var sum = Array(repeating: 0.0, count: Self.categories)
         var valid = 0
         for i in 0..<count {
@@ -116,8 +124,26 @@ actor AccentModel {
         let scores = try predict(pcm.prefix(Self.length))
         let delta = zip(scores, reference).map { abs($0 - $1) }.max() ?? 1
         print("Core ML max difference from SpeechBrain: \(delta)")
-        let reading = try analyze(pcm)
-        guard delta < 0.04, reading.windows >= 2, reading.scores[1] == reading.scores.max() else { throw Failure.mismatch }
+        // Round-trip the entire example through the microphone's actual CAF format.
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("test-\(UUID()).caf")
+        defer { try? FileManager.default.removeItem(at: file) }
+        try autoreleasepool {
+            let source = try AVAudioFile(forReading: url)
+            let recorder = try AVAudioFile(forWriting: file, settings: Self.recordingSettings)
+            guard let buffer = AVAudioPCMBuffer(pcmFormat: source.processingFormat,
+                                                frameCapacity: AVAudioFrameCount(source.length))
+            else { throw Failure.input }
+            try source.read(into: buffer)
+            try recorder.write(from: buffer)
+        }
+        let reading = try analyze(Self.read(file))
+        // Mean of the original network at sample offsets 1920, 29760 and 57600.
+        // Similar dialects can trade places, so compare every output numerically.
+        let full = [-0.076265, 0.512985, 0.467350, 0.153474, 0.230959, 0.194232, 0.164073, 0.220899,
+                     0.072332, 0.139487, 0.140171, 0.038153, 0.077455, 0.145646, 0.112484, 0.125538]
+        let difference = zip(reading.scores, full).map { abs($0 - $1) }.max() ?? 1
+        print("Full recording max difference from SpeechBrain: \(difference) over \(reading.windows) windows")
+        guard delta < 0.04, reading.windows == 3, difference < 0.04 else { throw Failure.mismatch }
         do { _ = try analyze([0.1]); throw Failure.mismatch } catch Failure.short {}
         do { _ = try analyze(Array(repeating: 0, count: Self.length)); throw Failure.mismatch } catch Failure.quiet {}
         do { _ = try analyze(Array(repeating: 0.1, count: Self.length)); throw Failure.mismatch } catch Failure.noisy {}

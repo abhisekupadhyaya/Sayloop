@@ -152,11 +152,7 @@ final class Studio: NSObject, AVAudioPlayerDelegate {
 
     private func start() {
         do {
-            let input = try AVAudioRecorder(url: file, settings: [
-                AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: 16000,
-                AVNumberOfChannelsKey: 1, AVLinearPCMBitDepthKey: 16,
-                AVLinearPCMIsFloatKey: false, AVLinearPCMIsBigEndianKey: false
-            ])
+            let input = try AVAudioRecorder(url: file, settings: AccentModel.recordingSettings)
             input.isMeteringEnabled = true
             guard input.record(forDuration: 30) else { throw StudioError.noInput }
             recorder = input
