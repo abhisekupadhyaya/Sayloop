@@ -11,7 +11,8 @@ struct Destination: Identifiable {
         Destination(id: "course", title: "Course", symbol: "book"),
         Destination(id: "review", title: "Review", symbol: "clock.arrow.circlepath"),
         Destination(id: "phrases", title: "Phrasebook", symbol: "bookmark"),
-        Destination(id: "progress", title: "Progress", symbol: "chart.bar")
+        Destination(id: "progress", title: "Progress", symbol: "chart.bar"),
+        Destination(id: "accent", title: "Accent check", symbol: "waveform")
     ]
     static let settings = Destination(id: "settings", title: "Settings", symbol: "gearshape")
 }
@@ -98,11 +99,11 @@ struct PracticeSidebar: View {
             }
             .padding(.horizontal, 7).padding(.bottom, 23)
             section("Practice")
-            ForEach(Destination.pages.prefix(3)) { link in
+            ForEach(Destination.pages.filter { ["today", "course", "review", "accent"].contains($0.id) }) { link in
                 SidebarRow(link: link, model: model)
             }
             section("Library").padding(.top, 18)
-            ForEach(Destination.pages.suffix(2)) { link in
+            ForEach(Destination.pages.filter { ["phrases", "progress"].contains($0.id) }) { link in
                 SidebarRow(link: link, model: model)
             }
             Spacer()

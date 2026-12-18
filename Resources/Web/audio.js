@@ -4,7 +4,7 @@ const post = message => studio?.postMessage(message);
 let playing = "", audioID = 0, samples = [], gotTake = false, audioError = "";
 let browserAudio = null, browserStream = null, browserRecorder = null;
 let meter = null, context = null, takeURL = null;
-let transcript = null;
+let transcript = null, accentResult = null;
 
 function studioEvent(event) {
   if (event.type === "appearance") return changeAppearance(event.mode);
@@ -26,14 +26,19 @@ function studioEvent(event) {
     if (bars) bars.innerHTML = waveform(samples.slice(-48));
     return;
   }
-  if (event.type === "take") gotTake = true;
+  if (event.type === "take") {
+    gotTake = true;
+    if (studio && page === "accent" && !session) return analyze();
+  }
+  if (event.type === "accent") accentResult = event;
   if (event.type === "transcript") transcript = event;
   if (event.type === "error") {
     audioError = event.message;
-    if (!session || ![0,3].includes(session.step)) toast(audioError);
+    if (!document.querySelector("#recorder")) toast(audioError);
   }
   playing = event.type === "recording" ? "recording" : "";
   updateAudio();
+  if (event.type === "accent") document.querySelector(".accent-result")?.scrollIntoView({block:"nearest"});
 }
 
 function waveform(data) {
@@ -46,7 +51,6 @@ function silence(clear = false) {
   audioError = "";
   post({action: clear ? "reset" : "stop", id:audioID});
   if (!studio) {
-    window.speechSynthesis?.cancel();
     browserAudio?.pause();
     browserAudio = null;
     if (browserRecorder?.state === "recording") browserRecorder.stop();
@@ -56,6 +60,7 @@ function silence(clear = false) {
     if (takeURL) URL.revokeObjectURL(takeURL);
     takeURL = null;
     transcript = null;
+    accentResult = null;
     gotTake = false;
     samples = [];
   }
@@ -71,21 +76,29 @@ function transcribe() {
   updateAudio();
 }
 
-function play(key, text, hints={}, speed=state.rate) {
+function analyze() {
+  const active = playing === "analyzing";
+  silence();
+  if (!active && gotTake && studio) {
+    accentResult = null;
+    playing = "analyzing";
+    post({action:"analyze", id:audioID});
+  }
+  updateAudio();
+}
+
+function play(key, clip, speed=state.rate) {
   const active = playing === key;
   silence();
   if (active) return updateAudio();
   playing = key;
   const id = audioID;
   updateAudio();
-  if (studio) return post({action:"speak", text, hints, rate:speed, id});
-  if (!window.speechSynthesis) return studioEvent({type:"error", message:"Speech playback requires a US English voice. Try the Mac app.", id});
-  const phrase = new SpeechSynthesisUtterance(text);
-  phrase.lang = "en-US";
-  phrase.rate = speed;
-  phrase.onend = () => studioEvent({type:"idle", id});
-  phrase.onerror = () => studioEvent({type:"error",message:"No voice available. Try the Mac app.", id});
-  window.speechSynthesis.speak(phrase);
+  if (studio) return post({action:"speak", clip, rate:speed, id});
+  browserAudio = new Audio("Clips/" + clip);
+  browserAudio.playbackRate = speed;
+  browserAudio.onended = () => studioEvent({type:"idle", id});
+  browserAudio.play().catch(() => studioEvent({type:"error",message:"Unable to play this example.",id}));
 }
 
 function replay() {

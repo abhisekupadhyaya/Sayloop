@@ -1,0 +1,4 @@
+*.mlmodel binary
+*.bin binary
+*.mp3 binary
+*.wav binary

@@ -431,3 +431,19 @@ mark { color:#7ed4ff; background:transparent }
   .swatches { gap:12px }
   .preview { width:55px; height:37px }
 }
+
+/* Accent check */
+.passage .quote h3 { max-width:96%; line-height:1.42; font-size:clamp(20px,2.55cqi,25px); text-wrap:pretty }
+.passage #recorder { border-top:1px solid var(--line); padding-top:18px; margin-top:19px }
+.practice-label > span:last-child { margin-left:auto; font-size:12px; font-weight:480 }
+.accent-tips { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:16px }
+.accent-tips button { display:block; text-align:left; padding:17px 20px; white-space:normal }
+.accent-tips strong { display:flex; align-items:center; justify-content:space-between; font-size:14px }
+.accent-tips svg { color:var(--blue) }
+.accent-tips span,.finding p { display:block; font-size:13.5px; line-height:1.5; color:var(--sub); margin-top:5px }
+.accent-result { scroll-margin:20px }
+.accent-result .text { margin-top:8px }
+.finding { margin-top:15px; padding:17px 18px; background:var(--wash); border-radius:13px }
+.finding .practice-label svg { color:var(--blue) }
+.finding h3 { margin-top:6px; font-size:21px; font-weight:660; letter-spacing:-.45px }
+.finding small { display:block; line-height:1.5; margin-top:10px }

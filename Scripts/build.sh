@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 if [[ "$(uname)" != Darwin ]]; then
-    echo "Building Sayloop requires macOS with Xcode Command Line Tools." >&2
+    echo "Building Sayloop requires macOS with Xcode." >&2
     exit 1
 fi
 
@@ -20,6 +20,11 @@ lipo -create "$scratch"/Sayloop-* -output "$app/Contents/MacOS/Sayloop"
 lipo "$app/Contents/MacOS/Sayloop" -verify_arch arm64 x86_64
 install -m 644 Resources/Info.plist "$app/Contents/Info.plist"
 install -m 644 LICENSE "$resources/LICENSE"
+xcrun coremlc compile Models/Accent.mlpackage "$scratch"
+mkdir -p "$resources/Accent.mlmodelc"
+rsync -a --delete "$scratch/Accent.mlmodelc/" "$resources/Accent.mlmodelc/"
+install -m 644 Models/README.md "$resources/ModelNotes.md"
+install -m 644 Models/LICENSE "$resources/ModelLicense"
 mkdir -p "$resources/Web"
 rsync -a --delete --exclude '.DS_Store' Resources/Web/ "$resources/Web/"
 mkdir "$scratch/AppIcon.iconset"

@@ -1,0 +1,245 @@
+# Kokoro phonemes. Each lesson contains these eight rows in order.
+# Coached line, comparison line, sentence, prompt, example and three choices.
+[coffee]
+kən I ɡˈɛɾən ˈIst kˈɔfi tə ɡˈO?
+kæn I ɡˈɛt ən ˈIst kˈɑfi tə ɡˈO?
+kən I ɡˈɛɾə smˈɔl kˈɔfi wɪð ˈOt mˈɪlk tə ɡˈO?
+wɪɹ ˈWɾəv ˈOt mˈɪlk. ɪz ɹˈɛɡjəlɚ OkˈA?
+jˈæ, ɹˈɛɡjələz fˈIn. θˈæŋks fə ʧˈɛkɪŋ.
+nˈO.
+ðæts ˈɪt, θˈæŋks!
+I hæv kənklˈudɪd mI ˈɔdə.
+
+[hello]
+Im sˈæm. hˈW dəjə nˈO ˈælɪks?
+Im sˈæm. hˈW du ju nˈO ˈælɪks?
+hˈA, Im sˈæm. wˈʌts jə nˈAm?
+I nˈO lˈi fɹəm kˈɑlɪʤ. hˈW əbˈWt jˈu?
+wi wˈɜk təɡˈɛðə. wɚ ju tˈu ɹˈummAts?
+hˈA, ʤˈO. Im sˈæm. hˈW dəjə nˈO lˈi?
+wˈʌt də jə dˈu fɚ ə lˈɪvɪŋ?
+nˈIs.
+
+[time]
+Il ɡˈɛt ðˈɛɹ ə lˈɪɾəl ˈæftəɹ ˈAt.
+Il ɡˈɛt ðˈɛɹ ə lˈɪtəl ˈæftɚ ˈAt.
+ʤəst ə hˈɛdz ˌʌp, Il bi ðˈɛɹ əɹˈWnd ˈAt fɪftˈin.
+ʃʊd I wˈAt WtsˈId ɔɹ hˈɛd ˈɪn?
+ɡO əhˈɛdən hˈɛd ˈɪn. Il bi ðˈɛɹ ɪn fˈIv.
+Im kˈʌmɪŋ.
+tɹˈæfɪks ðə wˈɜst.
+sˈɔɹi, Im tˈɛn mˈɪnɪts ˈWt. ɡɹˈæb əs ə tˈAbəl?
+
+[plans]
+jə wˈɑnə ɡɹˈæbə bˈIt ˈæftə wˈɜk?
+ju wˈɑnə ɡɹˈæb ə bˈIt ˈæftɚ wˈɜɹk?
+hˈW əbˈWt wi ɡɹˈæb səm lˈʌnʧ ɑn fɹˈIdA?
+sˈæɾɚdAz tˈʌf. kʊd wi du sˈʌndA ɪnstˈɛd?
+jˈæ, sˈʌndA wˈɜks. hˈWz ɪlˈɛvən?
+Im fɹˈi sˈæɾədA. wˈɑnə ɡˈO fɚ ə wˈɔk?
+æbsəlˈutli, sˈʌmtˌIm.
+kˈip sˈæɾədA ˈOpən fə mˈi.
+
+[far]
+ɪts nˈɔt ðæt fˈɑː fɹəm hˈɪə.
+ɪts nˈɑt ðæt fˈɑɹ fɹəm hˈɪɹ.
+ɪts ˈOnli ə ʃˈɔt wˈɔk fɹəm ðə stˈAʃən.
+hˈW fˈɑɹ ɪz ðə stˈɔ fɹəm hˈɪə?
+əbˈWt tˈu blˈɔks. ɪts ʤəst pˈæst ðə lˈIt.
+jul bi fˈIn.
+ɪts əbˈWt sˈɛvən mˈɪnɪts, ˈɔl flˈæt.
+ɪts nˈɪə.
+
+[near]
+ðə dˈɔɹ ɪz ˈOpən, bət ðə dˈɔː stˈɪks.
+ðə dˈɔɹ ɪz ˈOpən, bət ðə dˈɔɹ stˈɪks.
+jə kən lˈiv jə bˈæɡ ˈOvə ðˈɛə bI ðə dˈɔ.
+ɪz ðˈɛɹ ə spˈɔt fə mI kˈOt?
+ʃˈʊɹ ɪz. ðɛəz ə hˈʊk ɹˈIt bI ðə dˈɔ.
+ði ˈɛntɹəns ɪz fˈʌŋkʃənəl.
+klˈOz ɪt bɪhˈInd ju.
+kˈʌm ɑn ˈɪn. Iv ɡˈɔt ðə dˈɔ.
+
+[shop]
+I θˈɔt ðə ʃˈɔp wəz klˈOzd.
+I θˈɔt ðə ʃˈɑp wəz klˈOzd.
+I dˈɪdənt stˈɔp bɪkəz I θˈɔt ðA wə klˈOzd.
+wˈʌt dɪʤə ɡˈɛt æt ðə ʃˈɔp?
+I bˈɔɾ ə hˈɔt sˈænwɪʧ ən səm ʧˈɪps.
+ðA ʃəd pˈOst ðæt.
+ˈO, ɡˈʊd tə nˈO. lɛts ɡˈO nˈW.
+jʊə mɪstˈAkən.
+
+[half]
+kən wi splˈɪɾ ɪɾ ɪn hˈɑːf?
+kæn wi splˈɪt ɪt ɪn hˈæf?
+lɛts splˈɪt ðə sˈænwɪʧ. Il kˈʌvə ðə dɹˈɪŋks.
+də jə wˈɑnt ðə hˈOl θˈɪŋ ɔ ʤəst ə pˈis?
+hˈɑːf ɪz ɡɹˈAt. wˈɑnt ði ˈʌðə hˈɑːf?
+wˈɑnt hˈɑːf əv mˈIn?
+ju kˈænt fˈɪnɪʃ ə hˈOl wˈʌn.
+Il ˈɔdə fə jˈu.
+
+[directions]
+ɡO pˈæst ðə lˈIt ən tˈAk ə ɹˈIt.
+ɡO pˈæst ðə lˈIt ænd tˈAk ə ɹˈIt.
+hˈɛd stɹˈAt fə tˈu blˈɔks, ðɛn tˈɜn lˈɛft ət ðə lˈIt.
+sˈɔɹi, wəz ðæt ə lˈɛft bɪfˈɔ ðə lˈIt?
+ɹˈIt ˈæftə ðə lˈIt. jul sˈi ə sˈIn.
+ɡO lˈɛft. dˈɛfənətli.
+I θˈɪŋk ɪts tˈu blˈɔks ˈʌp, ɑn ðə lˈɛft.
+I dˈOnt ɡO ðˈɛə.
+
+[checkout]
+kʊd I ɡˈɛɾə bˈæɡ fə ðˈæt?
+kʊd I ɡˈɛt ə bˈæɡ fɔɹ ðˈæt?
+ɪz ɪt OkˈA ɪf I pˈA bI kˈɑːd?
+də jə nˈid ənˈʌðə bˈæɡ?
+nˈO, Im ɡˈʊd. θˈæŋks, ðˈO.
+Im ˈɔl sˈɛt, θˈæŋks.
+wˈI wʊd I nˈid ðæt?
+Im ˈɔl ˈɪn.
+
+[repair]
+I ˈɔdəd ɪt hˈɔt, bət ðɪs wʌnz ˈIst.
+I ˈɔɹdɚd ɪt hˈɑt, bət ðɪs wʌnz ˈIst.
+ðɪs wʌnz kˈOld. kʊd I ɡˈɛɾə fɹˈɛʃ wʌn plˈiz?
+sˈɔɹi əbˈWt ðæt. wˈʌt dɪʤə hˈæv?
+ðə ʧˈɪkən sˈænwɪʧ, nˈO ˈʌnjənz. θˈæŋks.
+ju mˈɛst ðɪs ˈʌp.
+nˈɛvə mˈInd.
+hˈA, I θˈɪŋk ðɪs mIt bi sˈʌmwʌn ˈɛlsɪz.
+
+[phone]
+sˈɔɹi, dɪʤə sˈA fɪftˈin ɔ fˈɪfti?
+sˈɑɹi, dɪd ju sˈA fɪftˈin ɔɹ fˈɪfti?
+kʊʤə ɹˈʌn ðæt lˈæst pˈɑːt bI mi əɡˈɛn?
+ðæt wəz fˈIv zˈɪɹO. dɪʤə ɡˈɛɾ ɪt?
+fˈIv zˈɪɹO, ɹˈIt? θˈæŋks, ɡˈɔɾ ɪt.
+sˈɔɹi, wˈʌt wə ðə lˈæst tˈu?
+sˈA ˈɔl ðæt əɡˈɛn.
+ɡˈɔɾ ɪt.
+
+[news]
+nˈO wˈA! hˈWɾ ɪt ɡˈO?
+nˈO wˈA! hˈWd ɪt ɡˈO?
+ðæts ɡɹˈAt! wˈɛn də jə stˈɑːt?
+ðA ˈɔfəd mi ðə plˈAs! I mˈuv nˈɛkst mˈʌnθ.
+ðæts hjˈuʤ! wˈɛn kən I kˈʌm sˈi ɪt?
+wˈʌts ðə sˈæləɹi?
+ju ɡˈɔɾ ɪt! I nˈu ju wˈʊd.
+lɛt mi tˈɛl ju əbˈWt mI ʤˈɔb.
+
+[story]
+sO I ɡˈɛt hˈOm, ən ɡˈɛs hˈuz ðˈɛə?
+sO I ɡˈɛt hˈOm, ænd ɡˈɛs hˈuz ðˈɛɹ?
+I ˈOpən ðə dˈɔ, ən ðɛəz mI ˈOld ɹˈummAt!
+wˈAt, hˈu wəz ət ðə dˈɔ?
+mI bɹˈʌðə! hid flˈOn ɪn tə səpɹˈIz mi.
+ɪt ˈɔl bɪɡˈæn sˈɪks jˈɪɹz əɡˈO.
+nˈObɑdi mˈuv.
+OkˈA, kwˈɪk wʌn bɪfˈɔ ju ɡˈO.
+
+[tease]
+wˈɛl, ðæt wˈɛnt ə lˈɪɾəl bˈɛɾə ðən plˈænd.
+wˈɛl, ðæt wˈɛnt ə lˈɪtəl bˈɛtɚ ðæn plˈænd.
+wˈɛl, ðæt wˈʌzənt mI fˈInəst mˈOmənt.
+hˈWz ðæt ʃˈɔtkʌt əv jˈɔz wˈɜkɪŋ ˈWt?
+ˈOnli ˈæɾɪd twˈɛni mˈɪnɪts. pɹˈɪɾi ɡˈʊd, ɹˈIt?
+ɡɹˈAt dˈA fɚ ə wˈɔk, hˈʌ?
+ju lˈʊk tˈɛɹəbəl.
+I əksˈɛpt nˈO ɹɪspɑnsəbˈɪləɾi.
+
+[listen]
+ðæt sˈWndz ɹˈʌf. wˈʌt hˈæpənd?
+ðˈæt sˈWndz ɹˈʌf. wˈʌt hˈæpənd?
+Im sˈɔɹi ðæt hˈæpənd. wˈɑnə tˈɔk əbˈWɾ ɪt?
+Im ˈɑnəstli tˈu tˈIəd tə tˈɔk əbˈWɾ ɪt.
+I ɡˈɛɾ ɪt. Im əɹˈWnd ɪf jə nˈid mi.
+ʤəst kwˈɪt.
+ʌɡ, ðæts ə lˈɔt. wˈɑnt tə vˈɛnt?
+mI dˈA wəz wˈɜs.
+
+[update]
+ðə dɹˈæfts dˈʌn. Il sˈɛnd ɪɾ ˈOvə bI fˈɔː.
+ðə dɹˈæfts dˈʌn. Il sˈɛnd ɪt ˈOvɚ bI fˈɔɹ.
+wɪɹ ɑn tɹˈæk. Il hˈæv ðə nˈʌmbəz bI nˈun.
+kən I sˈi ə dɹˈæft tədˈA?
+jˈɛs. Il sˈɛnd ju ðə fˈɜst pˈæs bI θɹˈi.
+ɪts bɪn ə ʤˈɜni.
+lɛts ɡˈO bˈæk tə ðə fˈɜst mˈiɾɪŋ.
+tˈɛstɪŋz dˈʌn. wɪə ɹˈɛdi fə ɹɪvjˈu.
+
+[clarify]
+də jə nˈid ðə slˈIdz ɔ ðə fˈʊl ɹɪpˈɔːt?
+du ju nˈid ðə slˈIdz ɔɹ ðə fˈʊl ɹɪpˈɔɹt?
+ʤəst tə ʧˈɛk, jə nˈid ðɪs bI fɹˈIdA mˈɔnɪŋ?
+I mˈɛnt ðə fˈʊl vˈɜʒən. kʊʤə sˈɛnd ɪt sˈun?
+ʃˈʊə. wʊd ðə nˈɛkst hˈɑːf ˈWə wˈɜk?
+ðə ʃˈɔt wˈʌn ɔ ðə fˈʊl vˈɜʒən?
+bi spəsˈɪfɪk.
+ʃˈʊə, sˈɛndɪŋ nˈW.
+
+[pushback]
+I sˈi ði əpˈil. mI kənsˈɜɹn ɪz ðə tˈImɪŋ.
+I sˈi ði əpˈil. mI kənsˈɜɹn ˈɪz ðə tˈImɪŋ.
+I lˈIk ði Idˈiə. kʊd wi stˈɑːt smˈɔlə?
+wˈʌt wəd mˈAk fɹˈIdA dˈuəbəl?
+wi kəd sˈɛnd ə dɹˈæft fɹˈIdA ən fˈɪnɪʃ mˈʌndA.
+ðˈæɾəl nˈɛvə wˈɜk.
+kʊd wi mˈuv ɪt tə mˈʌndA sO wi kən tˈɛst ɪt?
+wətˈɛvə ju sˈA.
+
+[interrupt]
+kən I ʤˈʌmp ɪn fəɹ ə sˈɛkənd?
+kæn I ʤˈʌmp ɪn fɔɹ ə sˈɛkənd?
+bɪfˈɔ wi mˈuv ɑn, kən I ˈæd wˈʌn θˈɪŋ?
+ɡO əhˈɛd. wˈʌt dɪd wi mˈɪs?
+ðə ɹˈumz bˈʊkt ət tˈu. kʊd wi stˈɑɹt ət wˈʌn?
+kwˈɪk nˈOt bɪfˈɔ wi swˈɪʧ tˈɔpɪks.
+ˈækʧuəli, jʊɹ ˈɔl ɹˈɔŋ.
+I hæv lˈɔts əv θˈɔts.
+
+[decline]
+I kˈænt mˈAk ɪt tənˈIt, bət θˈæŋks fəɹ ˈæskɪŋ.
+I kˈænt mˈAk ɪt tənˈIt, bʌt θˈæŋks fɔɹ ˈæskɪŋ.
+Im tˈId ˈʌp ðɪs wˈik. hˈW əbˈWt nˈɛkst tˈuzdA?
+ɑ jə ʃˈʊə? wi kəd ʧˈAnʤ ðə tˈIm.
+ðæts kˈInd əv ju, bət Im ɡˌOɪŋ tə sˈɪt ðɪs wʌn ˈWt.
+mˈAbi ˈɛvɹi ˈʌðə wˈik.
+θˈæŋks fə θˈɪŋkɪŋ əv mi. Il pˈæs.
+kˈip ˈæskɪŋ mi.
+
+[apology]
+ðæts ˈɔn mˈi. I ɹˈɛd ðə tˈIm ɹˈɔŋ.
+ðˈæts ɑn mˈi. I ɹˈɛd ðə tˈIm ɹˈɔŋ.
+I mˈɪst jə mˈɛsɪʤ. Il kˈɔl ðəm nˈW.
+wiv bɪn wˈAɾɪŋ fə twˈɛni mˈɪnɪts.
+Im sˈɔɹi I kˈɛpt ju wˈAɾɪŋ. dˈɪnəz ˈɔn mˈi.
+ɹɛzəvˈAʃənz ɑ tɹˈɪki.
+hˈu wəz səpˈOzd tə dˈu ðæt?
+mI mɪstˈAk. Il ʧˈɛk ðə plˈAs nˈɛkst dˈɔ.
+
+[bargain]
+ɪf jə kˈʌvə ðə fˈɜst ˈWə, I kən stˈA lˈAt.
+ɪf ju kˈʌvɚ ðə fˈɜɹst ˈWɚ, I kæn stˈA lˈAt.
+ɪf jə tˈAk fɹˈIdA, I kən kˈʌvə sˈæɾədA.
+kʊʤə stˈA əntˈɪl wˈʌn ɪnstˈɛd?
+nˈunz mI lˈɪmɪt, bət I kən kˈʌm ɪn ən ˈWɚ ˈɜli.
+I kən du ðə mˈɔnɪŋ. wəd ðæt hˈɛlp?
+I ɡˈɛs I kən dˈu ɪt.
+ju ˈO mi.
+
+[improv]
+hɪəz ə θˈɔt. wˈI dˈOnt wi tˈAk ɪɾ WtsˈId?
+hɪɹz ə θˈɔt. wˈI dˈOnt wi tˈAk ɪt WtsˈId?
+ðə plˈAs ɪz pˈækt. ʃəd wi tɹˈI ðə spˈɔt əkɹˈɔs ðə stɹˈit?
+ðə dˈɛliz klˈOzd, ɪts ɹˈAnɪŋ, ən wiv ɡˈɔt hˈɑːf ən ˈWə. nˈW wˈʌt?
+lɛts ɡɹˈæb sˈup nˈɛkst dˈɔ. wi kən ˈit hˈɪɹ ən stˈɪl mˈAk ðə tɹˈAn. sˈWnd ɡˈʊd?
+lɛts dɪbˈAt ˈɛvɹi ˈɔpʃən.
+hˈW əbˈWt ðə dˈɛli? ɪts kwˈɪk ən klˈOs.
+jʊɹ ˈɔl tˈu pˈɪki.
+
+[passage]
+I θˈɔt ðə ʃˈɔp wəz ə lˈɪɾəl fˈɑːðə dˈWn ðə stɹˈit. ðə dˈɔɹ ɪz ˈOpən, sO lɛts ɡˈO ɪn, ɡɹˈæbə kˈɔfi, ən wˈɔk bˈæk bɪfˈɔɹ ɪt ɡɛts dˈɑːk.
+I θˈɔt ðə ʃˈɑp wəz ə lˈɪɾəl fˈɑɹðɚ dˈWn ðə stɹˈit. ðə dˈɔɹ ɪz ˈOpən, sO lɛts ɡˈO ɪn, ɡɹˈæb ə kˈɑfi, ænd wˈɔk bˈæk bɪfˈɔɹ ɪt ɡɛts dˈɑɹk.

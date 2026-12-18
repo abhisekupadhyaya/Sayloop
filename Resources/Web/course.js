@@ -9,10 +9,10 @@ const units = [
   ["Think on your feet", "Handle awkward moments and improvise under pressure."]
 ];
 
-function lesson(id, title, intro, line, focus, tip, task, chunks, frame, scene, answers, prompt, sample, goal, hints = {}) {
+function lesson(id, title, intro, line, focus, tip, task, chunks, frame, scene, answers, prompt, sample, goal) {
   return {id, title, intro, line, focus, tip, task, chunks: chunks.split("|"), frame, scene,
     answers: answers.map(([text, why]) => ({text: text.replace(/^\*/, ""), why, best: text.startsWith("*")})),
-    prompt, sample, goal, hints};
+    prompt, sample, goal};
 }
 
 const course = [
@@ -39,7 +39,7 @@ const course = [
       ["I’m coming.", "They still don’t know how long they’ll be waiting."],
       ["Traffic’s the worst.", "This gives a reason but leaves out the update."],
       ["*Sorry, I’m ten minutes out. Grab us a table?", "You own the delay and give them something useful to do."]],
-    "Should I wait outside or head in?", "Go ahead and head in. I’ll be there in five.", "Give a clear answer and a time estimate.", {"little":"ˈlɪɾəl"}),
+    "Should I wait outside or head in?", "Go ahead and head in. I’ll be there in five.", "Give a clear answer and a time estimate."),
   lesson("plans", "Make a plan", "Use a relaxed invitation and land on a real time and place.",
     "You wanna grab a bite after work?", "grab a bite", "Brush the B in “grab” straight into a short “uh.” Stretch BITE. Try a small pitch lift at the end to leave space for an answer.",
     "Offer a specific plan for Friday.", "How about|we grab|some lunch|on Friday?", "How about + subject + action? An easy way to float an idea among equals.",
@@ -56,7 +56,7 @@ const course = [
       ["You’ll be fine.", "It may sound like you’re brushing off their concern."],
       ["*It’s about seven minutes, all flat.", "A concrete estimate and a useful detail let them decide."],
       ["It’s near.", "Near can mean different things to different people."]],
-    "How far is the store from here?", "About two blocks. It’s just past the light.", "Hold the open vowel before a consonant and finish with a landmark.", {"far":"fɑː"}),
+    "How far is the store from here?", "About two blocks. It’s just past the light.", "Hold the open vowel before a consonant and finish with a landmark."),
   lesson("near", "Bridge the gap", "Contrast a soft ending with an R that links into the next vowel.",
     "The door is open, but the door sticks.", "door is", "Connect “door‿is” with a light R. For “door sticks,” try keeping the rounded vowel right up to S. Notice how the next sound changes the transition.",
     "Tell a guest where to leave a bag.", "You can leave|your bag|over there|by the door.", "You can + action gives permission without sounding like an order.",
@@ -64,7 +64,7 @@ const course = [
       ["The entrance is functional.", "Accurate, but it misses the social cue."],
       ["Close it behind you.", "It’s hard for them to do that right now."],
       ["*Come on in. I’ve got the door.", "Welcome them and make the offer concrete."]],
-    "Is there a spot for my coat?", "Sure is. There’s a hook right by the door.", "Join the R to the vowel in “sure is,” then let the final vowel in “door” settle.", {"door is":"dɔɹ ɪz", "door sticks":"dɔː stɪks"}),
+    "Is there a spot for my coat?", "Sure is. There’s a hook right by the door.", "Join the R to the vowel in “sure is,” then let the final vowel in “door” settle."),
   lesson("shop", "Round it out", "Try one rounded vowel in two different spellings.",
     "I thought the shop was closed.", "thought the shop", "Try THOUGHT and SHOP with the same open, lightly rounded vowel. Keep it steady instead of sliding toward “oh.” Compare with your usual vowels.",
     "Explain why you didn’t stop.", "I didn’t stop|because|I thought|they were closed.", "Action + because + what you believed. The past tense makes room for new information.",
@@ -72,7 +72,7 @@ const course = [
       ["They should post that.", "That can sound defensive when they’re just helping."],
       ["*Oh, good to know. Let’s go now.", "Acknowledge the update and move the plan along."],
       ["You’re mistaken.", "Too blunt unless you need to challenge an important fact."]],
-    "What did you get at the shop?", "I bought a hot sandwich and some chips.", "Give “bought” and “hot” a similar vowel. Keep the little words light.", {"thought":"θɔt","shop":"ʃɔp"}),
+    "What did you get at the shop?", "I bought a hot sandwich and some chips.", "Give “bought” and “hot” a similar vowel. Keep the little words light."),
   lesson("half", "Try a longer A", "Compare two ways of shaping the vowel in a small group of words.",
     "Can we split it in half?", "half", "Start with the vowel in “hat.” Then try a longer, more open ah before the F in “half.” Use this color sparingly. Try it in “ask” and keep your usual vowel in “cat.”",
     "Suggest sharing and offer to pay.", "Let’s split|the sandwich.|I’ll cover|the drinks.", "Let’s + shared action. Follow it with what you’ll take care of.",
@@ -80,7 +80,7 @@ const course = [
       ["*Want half of mine?", "An easy offer that still lets them say no."],
       ["You can’t finish a whole one.", "That sounds like a judgment about their appetite."],
       ["I’ll order for you.", "You haven’t asked what they want yet."]],
-    "Do you want the whole thing or just a piece?", "Half is great. Want the other half?", "Compare the two vowels and choose one for the whole reply.", {"half":"hɑːf"}),
+    "Do you want the whole thing or just a piece?", "Half is great. Want the other half?", "Compare the two vowels and choose one for the whole reply."),
 
   lesson("directions", "Get your bearings", "Use clear beats to give directions someone can remember.",
     "Go past the light and take a right.", "light and take", "Tap the beats on LIGHT and RIGHT. Shrink “and” to a soft n sound. Allow a tiny pause before the second instruction.",
@@ -97,7 +97,7 @@ const course = [
       ["*I’m all set, thanks.", "A relaxed way to decline a small offer."],
       ["Why would I need that?", "It may sound like criticism of a routine question."],
       ["I’m all in.", "That signals enthusiasm about joining something."]],
-    "Do you need another bag?", "No, I’m good. Thanks, though.", "Decline with a short phrase and soften the end.", {"for":"fə"}),
+    "Do you need another bag?", "No, I’m good. Thanks, though.", "Decline with a short phrase and soften the end."),
   lesson("repair", "Something’s off", "Explain a small problem and ask for a fix.",
     "I ordered it hot, but this one’s iced.", "hot, but", "Contrast HOT with ICED. Let your pitch fall on HOT, pause, then come back up on ICED. Keep “but this one’s” light.",
     "Ask for a replacement after explaining the problem.", "This one’s cold.|Could I get|a fresh one|please?", "Name the problem, then make a specific request. That gives the other person a next step.",
@@ -138,7 +138,7 @@ const course = [
       ["*Great day for a walk, huh?", "Shared irony works when you’re both already laughing."],
       ["You look terrible.", "The joke is at their expense."],
       ["I accept no responsibility.", "This risks sounding defensive when they’re wet."]],
-    "How’s that shortcut of yours working out?", "Only added twenty minutes. Pretty good, right?", "Keep the joke on yourself and let your tone do the work.", {"better":"ˈbɛɾɚ"}),
+    "How’s that shortcut of yours working out?", "Only added twenty minutes. Pretty good, right?", "Keep the joke on yourself and let your tone do the work."),
   lesson("listen", "Give them the floor", "Use a low, steady reply when someone needs to vent.",
     "That sounds rough. What happened?", "sounds rough", "Keep SOUNDS and ROUGH low and slow. Let a breath pass before you ask the question. Leave room after it.",
     "Acknowledge a tough day and offer to listen.", "I’m sorry|that happened.|Wanna talk|about it?", "Name the difficulty before you offer a next step. They can decide how much to share.",
@@ -179,7 +179,7 @@ const course = [
       ["*Quick note before we switch topics.", "It names the transition and promises a short contribution."],
       ["Actually, you’re all wrong.", "People may focus on the accusation instead of your detail."],
       ["I have lots of thoughts.", "That can sound like a long detour."]],
-    "Go ahead. What did we miss?", "The room’s booked at two. Could we start at one?", "State the missing detail and offer a fix.", {"for a":"fəɹ ə"}),
+    "Go ahead. What did we miss?", "The room’s booked at two. Could we start at one?", "State the missing detail and offer a fix."),
 
   lesson("decline", "A kind, firm no", "Decline an invitation clearly without overexplaining.",
     "I can’t make it tonight, but thanks for asking.", "can’t make it", "Give CAN’T a strong vowel and a brief stop before M. Link “make‿it.” Ease your pitch down on THANKS.",

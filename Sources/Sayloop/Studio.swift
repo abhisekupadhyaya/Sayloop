@@ -4,10 +4,11 @@ import Speech
 
 /// The current exercise owns one short take. Playback uses memory after recording.
 @MainActor
-final class Studio: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate {
+final class Studio: NSObject, AVAudioPlayerDelegate {
     private let send: ([String: Any]) -> Void
-    private let synth = AVSpeechSynthesizer()
-    private var utterance: AVSpeechUtterance?
+    private let accent = AccentModel()
+    private var samples: [Float] = []
+    private var analysis: Task<Void, Never>?
     private var recorder: AVAudioRecorder?
     private var timer: Timer?
     private var take: Data?
@@ -20,7 +21,6 @@ final class Studio: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate
     init(send: @escaping ([String: Any]) -> Void) {
         self.send = send
         super.init()
-        synth.delegate = self
     }
 
     private func report(_ type: String, _ values: [String: Any] = [:]) {
@@ -38,9 +38,13 @@ final class Studio: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate
         stop()
         token = payload["id"] as? Int ?? 0
         switch action {
-        case "reset": take = nil
+        case "reset": take = nil; samples = []
+        case "analyze": analyze()
         case "speak": speak(payload)
-        case "record": askToRecord()
+        case "record":
+            take = nil
+            samples = []
+            askToRecord()
         case "transcribe":
             guard let take = take else { return }
             let current = request
@@ -78,45 +82,46 @@ final class Studio: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate
         try? FileManager.default.removeItem(at: file)
         player?.stop()
         player = nil
-        utterance = nil
-        synth.stopSpeaking(at: .immediate)
+        analysis?.cancel()
+        analysis = nil
     }
 
     func reset() {
         stop()
         take = nil
+        samples = []
+    }
+
+    private func analyze() {
+        let current = request
+        analysis = Task { [weak self, samples, accent] in
+            do {
+                let result = try await accent.analyze(samples)
+                guard let self, !Task.isCancelled, current == self.request else { return }
+                self.report("accent", ["scores": result.scores, "windows": result.windows, "seconds": result.seconds])
+            } catch {
+                guard let self, !Task.isCancelled, current == self.request else { return }
+                let reason = error as? AccentModel.Failure ?? .unavailable
+                self.report("accent", ["message": reason.instruction])
+            }
+        }
     }
 
     private func speak(_ payload: [String: Any]) {
-        guard let text = payload["text"] as? String, !text.isEmpty, text.count <= 500,
-              let voice = AVSpeechSynthesisVoice(language: "en-US") else {
-            report("error", ["message": "Please install a US English system voice in macOS Accessibility settings."])
-            return
-        }
-        let line = NSMutableAttributedString(string: text)
-        if let hints = payload["hints"] as? [String: String] {
-            for (word, ipa) in hints where !word.isEmpty && ipa.count < 64 {
-                let range = (text as NSString).range(of: word, options: .caseInsensitive)
-                if range.location != NSNotFound {
-                    line.addAttribute(NSAttributedString.Key(rawValue: AVSpeechSynthesisIPANotationAttribute),
-                                      value: ipa, range: range)
-                }
-            }
-        }
-        let phrase = AVSpeechUtterance(attributedString: line)
-        phrase.voice = voice
-        let rate = max(0.65, min(1.2, payload["rate"] as? Double ?? 1.0))
-        phrase.rate = AVSpeechUtteranceDefaultSpeechRate * Float(rate)
-        utterance = phrase
-        synth.speak(phrase)
-    }
-
-    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
-        let completed = ObjectIdentifier(utterance)
-        DispatchQueue.main.async {
-            guard let active = self.utterance, ObjectIdentifier(active) == completed else { return }
-            self.utterance = nil
-            self.report("idle")
+        do {
+            guard let name = payload["clip"] as? String, name.count < 60,
+                  name.range(of: #"^[a-z]+-(model|plain|frame|prompt|sample|answer[0-2])\.(wav|mp3)$"#,
+                             options: .regularExpression) != nil,
+                  let url = Bundle.main.url(forResource: name, withExtension: nil, subdirectory: "Web/Clips")
+            else { throw StudioError.noInput }
+            let playback = try AVAudioPlayer(contentsOf: url)
+            playback.enableRate = true
+            playback.rate = Float(max(0.65, min(1.2, payload["rate"] as? Double ?? 1.0)))
+            playback.delegate = self
+            player = playback
+            guard playback.play() else { throw StudioError.noInput }
+        } catch {
+            report("error", ["message": "Couldn’t play this example. Check your audio output and app installation."])
         }
     }
 
@@ -148,7 +153,7 @@ final class Studio: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate
     private func start() {
         do {
             let input = try AVAudioRecorder(url: file, settings: [
-                AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: 22050,
+                AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: 16000,
                 AVNumberOfChannelsKey: 1, AVLinearPCMBitDepthKey: 16,
                 AVLinearPCMIsFloatKey: false, AVLinearPCMIsBigEndianKey: false
             ])
@@ -182,6 +187,7 @@ final class Studio: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate
             report("error", ["message": "No sound captured. Check your input and try again."])
             return
         }
+        samples = (try? AccentModel.read(file)) ?? []
         take = bytes
         report("take")
     }

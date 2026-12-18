@@ -7,6 +7,14 @@ Practice everyday American English on a Mac. Sayloop pairs the sound of a senten
 
 ![Preview of Today with the coffee run lesson and three quick exercises](Docs/Today.png)
 
+## Hear how your speech compares
+
+Open **Accent check** with **⌘6**. Listen to **Coached** and **General US**, then record the entire passage at your usual pace. Stop recording to run the analysis on your Mac. Use **Model then me** to compare your take with the example. Listen for how the R joins the words in “door is” and how the vowel in “dark” carries into the K.
+
+You can also choose **Check accent** after recording a lesson line or free response. Record for at least four seconds. Repeat short lines a few times in one take.
+
+The [CommonAccent model](Models/README.md) compares a recording with 16 broad English accent patterns. It shows close alternatives and where US English ranks. It can misclassify voices and cannot identify a specific regional accent within the US. Use the result as a listening prompt. A higher rank does not measure fluency.
+
 ## Make it yours
 
 Open **View → Appearance** or **Settings**. Choose System to follow your Mac, Light for a bright canvas, Dark for charcoal, or OLED for true black. Your choice stays on this Mac between sessions.
@@ -20,7 +28,7 @@ Open **View → Appearance** or **Settings**. Choose System to follow your Mac, 
 | Shortcut | Action |
 | --- | --- |
 | ⌘K | Search lessons and phrases. Use the arrow keys and Return to open a match. |
-| ⌘1 through ⌘5 | Switch between the five main sections |
+| ⌘1 through ⌘6 | Switch sections or jump to Accent check with ⌘6 |
 | ⌃⌘S | Show or hide the sidebar |
 | ⌘, | Open Settings |
 | Escape | Dismiss search, stop playback or leave an exercise |
@@ -41,7 +49,7 @@ Rate how that felt. The next review starts one or three days out. Comfortable le
 
 Sayloop runs on macOS 13 or later on Apple silicon and Intel. Download [Sayloop for macOS](https://github.com/abhisekupadhyaya/Sayloop/releases/latest/download/Sayloop-macOS.zip), unzip the archive and move Sayloop to Applications. You can also find development builds in [GitHub Actions](https://github.com/abhisekupadhyaya/Sayloop/actions/workflows/build.yml).
 
-The community build is ad hoc signed and has no Apple notarization. macOS may block a downloaded copy. You can inspect the source and build it locally with Xcode Command Line Tools installed.
+The community build is ad hoc signed and has no Apple notarization. macOS may block a downloaded copy. You can inspect the source and build it locally with Xcode installed and selected as your active developer directory.
 
 ```sh
 git clone https://github.com/abhisekupadhyaya/Sayloop.git
@@ -67,13 +75,13 @@ The six units contain 24 lessons and 96 exercises. Start anywhere in **Course**.
 
 Use quick practice for extra repetitions. Save model lines to the searchable phrasebook. Change the daily goal or model speed in **Settings**. Press Escape to stop audio or leave an exercise.
 
-American English varies by speaker and situation. Try the sound variations that fit your voice. The model uses the installed US English system voice with pronunciation hints on selected lines. Different voices may handle those hints differently. **Compare standard** plays the same sentence without hints.
+American English varies by speaker and situation. Try the sound variations that fit your voice. The 194 bundled [synthetic examples](Models/README.md#spoken-examples) include two readings of every pronunciation line. Slow playback preserves the same recording.
 
 ## What happens to your audio
 
-Recording is optional. Sayloop requests microphone access when you record. A take lasts up to 30 seconds. The app uses a temporary local file during capture, holds the finished take in memory and discards it when you replace it or leave the exercise. The meter estimates speaking time and pauses from audio levels. It cannot judge accent quality.
+Recording is optional. Sayloop requests microphone access when you record. A take lasts up to 30 seconds. The app uses a temporary local file during capture, holds the finished take in memory and discards it when you replace it or leave the exercise. The meter estimates speaking time and pauses from audio levels. Accent analysis runs locally with Core ML and needs no speech recognition permission. Results are discarded along with the recording.
 
-**Check words on Mac** requests speech recognition access only if you use it. It temporarily writes the take for the local recognizer, requires offline US English recognition and skips the check when that feature is unavailable. Transcripts can miss words. Use the result to decide where to listen again.
+**Check words** requests speech recognition access only if you use it. It temporarily writes the take for the local recognizer, requires offline US English recognition and skips the check when that feature is unavailable. Transcripts can miss words. Use the result to decide where to listen again.
 
 Progress, reviews, bookmarks and preferences are stored in local app preferences. **Settings → Reset data** clears them. The app has no analytics, remote content or sign-in.
 

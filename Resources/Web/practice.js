@@ -53,7 +53,6 @@ function timing(samples) {
   return {duration, pauses, message};
 }
 
-if (typeof module !== "undefined") module.exports = {day, shift, fresh, streak, schedule, shuffle, timing, missedWords};
 
 // Match words in sequence so a single skipped word doesn't shift the entire line.
 function missedWords(line, transcript) {
@@ -75,3 +74,32 @@ function missedWords(line, transcript) {
   }
   return missed;
 }
+
+// Output order follows accent_encoder.txt from the pinned CommonAccent checkpoint.
+// These are coarse dataset labels. Cosine similarities are not probabilities.
+const accents = [
+  "English (England)", "US English", "Canadian English", "Australian English",
+  "Indian English", "Scottish English", "Irish English", "African English",
+  "Malaysian English", "New Zealand English", "South Atlantic English", "Bermudian English",
+  "Philippine English", "Hong Kong English", "Welsh English", "Singapore English"
+];
+
+function accentMatch(scores) {
+  if (!Array.isArray(scores) || scores.length !== accents.length ||
+      !scores.every(x => Number.isFinite(x) && Math.abs(x) <= 1.01)) return null;
+  const order = scores.map((_, i) => i).sort((a,b) => scores[b] - scores[a]);
+  const [first, second] = order;
+  if (scores[first] < 0.32) return null;
+  return {
+    closest: accents[first], next: accents[second],
+    close: scores[first] - scores[second] < 0.08, usRank: order.indexOf(1) + 1
+  };
+}
+
+function clipName(id, part="model") {
+  return id + "-" + part + (id==="passage" && part==="model" ? ".wav" : ".mp3");
+}
+
+if (typeof module !== "undefined") module.exports = {
+  day, shift, fresh, streak, schedule, shuffle, timing, missedWords, accentMatch, clipName
+};

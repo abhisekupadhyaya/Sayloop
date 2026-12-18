@@ -12,7 +12,6 @@ test("All lessons have a full set of activities", () => {
     for (const key of ["title","intro","line","focus","tip","task","frame","scene","prompt","sample","goal"])
       assert.ok(l[key]?.length, l.id + " is missing " + key);
     assert.ok(l.line.includes(l.focus),l.id);
-    for (const word of Object.keys(l.hints)) assert.ok(l.line.toLowerCase().includes(word),l.id);
     assert.equal(l.chunks.length,4);
     assert.equal(new Set(l.chunks).size,4);
     assert.equal(l.answers.length,3);

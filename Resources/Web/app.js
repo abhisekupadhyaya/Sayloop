@@ -3,7 +3,7 @@ const main = document.querySelector("main");
 const aside = document.querySelector("aside");
 const nav = {
   today:["sun","Today"], course:["book","Course"], review:["review","Review"],
-  phrases:["save","Phrasebook"], progress:["graph","Progress"], settings:["settings","Settings"]
+  phrases:["save","Phrasebook"], progress:["graph","Progress"], accent:["wave","Accent check"], settings:["settings","Settings"]
 };
 const skills = ["Pronunciation", "Sentence builder", "Read the room", "Free response"];
 const pad = n => String(n).padStart(2, "0");
@@ -74,7 +74,7 @@ function sidebar() {
     ${key === "settings" ? "<kbd>⌘,</kbd>" : ""}</button>`;
   aside.innerHTML = `<div class="brand"><button data-do="nav:today"><img src="../AppIcon.svg" alt="">Sayloop</button>
       ${square("sidebar","Hide sidebar","toggle")}</div>
-    <nav><h3>Practice</h3>${["today","course","review"].map(tab).join("")}
+    <nav><h3>Practice</h3>${["today","course","review","accent"].map(tab).join("")}
       <h3>Library</h3>${["phrases","progress"].map(tab).join("")}</nav>
     <div class="lower"><button class="goal" data-do="nav:progress">
       <svg width="36" height="36" viewBox="0 0 44 44" aria-hidden="true">
@@ -233,13 +233,13 @@ function settings() {
   return header("Settings") + `<div class="panel">${appearancePicker()}
     <div class="setting"><div><strong>Daily goal</strong><p>Exercises per day. One lesson has four.</p></div>${options("goal",[2,4,8,12])}</div>
     <div class="setting"><div><strong>Speaking speed</strong><p>Playback speed for the model voice.</p></div>${options("rate",[0.75,0.9,1,1.1])}</div>
-    <div class="setting"><div><strong>Model voice</strong><p>US English system voice. Selected words use pronunciation hints on Mac. Results vary by voice.</p></div>${soundButton("preview","preview","Test voice")}</div>
+    <div class="setting"><div><strong>Model voice</strong><p>Built-in synthetic voices. Compare the coached reading with a general US reading in any pronunciation exercise.</p></div>${soundButton("preview","preview","Test voice")}</div>
     </div>
     <div class="section-head"><h2>Privacy & data</h2></div>
-    <div class="panel"><div class="setting"><div><strong>On this device</strong><p>Progress and bookmarks stay here. Recording is optional. Your Mac can also check words on demand if it supports offline recognition. Sayloop discards the take and transcript when you replace it or leave the exercise.</p></div></div>
+    <div class="panel"><div class="setting"><div><strong>On this device</strong><p>Progress and bookmarks stay here. Recording is optional. Your Mac can also check words on demand if it supports offline recognition. Accent checks run locally. Sayloop clears your take, results and transcript when you replace the recording or leave.</p></div></div>
     <div class="setting"><div><strong>${resetAsked ? "Delete all practice data?" : "Start over"}</strong><p>This clears progress, bookmarks and settings.</p></div>
     <div class="row">${resetAsked ? '<button class="text" data-do="cancel">Cancel</button>' : ""}<button class="danger" data-do="${resetAsked?"confirm":"reset"}">${resetAsked?"Delete all":"Reset data"}</button></div></div></div>
-    <p class="version">Sayloop 1.1 · MIT License</p>`;
+    <p class="version">Sayloop 1.2 · MIT License</p>`;
 }
 
 function start(l, kind="start", step=0) {
@@ -293,13 +293,64 @@ function finished() {
       next ? `<button class="primary" data-do="${kind==="review"?"review":"start"}:${next.id}">Next ${kind==="review"?"review":"lesson"} ${icon("arrow",18)}</button>` : ""}</div></div>`;
 }
 
+const passage = {
+  id:"passage",
+  line:"I thought the shop was a little farther down the street. The door is open, so let’s go in, grab a coffee, and walk back before it gets dark."
+};
+
+function accent() {
+  const detail = studio ? "Read the whole passage at your usual pace. Stop recording to see your result." :
+    "Preview the readings here. Install the Mac app to analyze your accent offline.";
+  const text = passage.line.replace(/thought|shop|farther|door is|coffee|dark/g, word=>`<mark>${word}</mark>`);
+  return header("Accent check",detail) + `<div class="panel practice passage">
+    <div class="practice-label">${skillIcon(0)} Reading passage <span>About 10 seconds</span></div>
+    <div class="quote"><h3>${text}</h3></div>
+    <div class="row sounds">${soundButton("model","model","Coached")}
+      ${soundButton("slow","slow","Slow · 0.7×")}${soundButton("plain","plain","General US")}</div>
+    <div id="recorder">${recorder()}</div>
+    </div>
+    <div class="accent-tips">
+      <button class="panel" data-do="practice:near"><strong>Link the R ${icon("next",13)}</strong>
+        <span>Connect “door‿is.” Let the vowel carry “dark” into the K.</span></button>
+      <button class="panel" data-do="practice:shop"><strong>Round the vowel ${icon("next",13)}</strong>
+        <span>Try the same relaxed, rounded sound in “thought” and “shop.”</span></button>
+    </div>
+    <small class="note">On-device analysis · 16 broad English accent patterns · Regional differences can be missed.</small>`;
+}
+
+function accentFeedback() {
+  if (playing==="analyzing") return '<p class="feedback" role="status">Checking the recording on your Mac…</p>';
+  if (!accentResult) return "";
+  const match = accentMatch(accentResult.scores);
+  if (!match) {
+    return `<div class="hint accent-result" role="status">${icon("info",18)}<div><strong>No clear match</strong>
+      <p>${accentResult.message || "Try a longer take in a quiet room. Some voices fall outside the patterns this model knows."}</p>
+      ${session ? '<button class="text" data-do="nav:accent">Try the reading passage</button>' : ""}</div></div>`;
+  }
+  const title = match.close ? "Two close matches" : "Closest pattern";
+  const result = match.close ? match.closest+" and "+match.next : match.closest;
+  const seconds = accentResult.seconds;
+  const pace = !session && Number.isFinite(seconds) ? (seconds > 9.5 ?
+    "Your reading ran longer than the 7.9s example. Try joining “grab a” in one beat." : seconds < 6.5 ?
+    "Your reading finished ahead of the 7.9s example. Give “farther” and “dark” a little space." :
+    "Your timing is close to the 7.9s example. Play both takes and listen to the R in “door is.”") : "";
+  return `<div class="accent-result finding" role="status">
+    <div class="practice-label">${icon("wave",18)}${title}<span>US English ranked ${match.usRank} of 16</span></div>
+    <h3>${result}</h3>
+    <p>${match.close ? "The two are too close to separate. Try another take at a natural pace." :
+      "Next closest · "+match.next}</p>
+    ${pace ? `<p>${pace}</p>` : ""}
+    <small>This estimate can change with the words or mic. It can’t identify your hometown or grade your pronunciation.</small>
+  </div>`;
+}
+
 function wordCheck() {
   if (!transcript) return "";
   const node = document.createElement("div");
   node.textContent = transcript.text || transcript.message || "No words detected.";
   if (!transcript.text) return `<p class="feedback">${node.innerHTML}</p>`;
-  const gaps = missedWords(session.l.line,transcript.text);
-  const next = session.step===3 ? "Play it back. Did you get your point across?" :
+  const gaps = missedWords(session?.l.line || passage.line,transcript.text);
+  const next = session?.step===3 ? "Play it back. Did you get your point across?" :
     gaps.length ? "Listen again for “"+gaps.slice(0,4).join("”, “")+"”." :
     "All the target words came through. Listen for the rhythm next.";
   return `<div class="hint">${icon("mic",18)}<div><strong>Your Mac heard</strong><p>“${node.innerHTML}”</p>
@@ -331,11 +382,13 @@ function recorder() {
     <button class="record ${active?"live":""}" data-do="record">${icon(active||pending?"stop":"mic",18)}${active?"Stop recording":pending?"Cancel":gotTake?"Try again":"Record yourself"}</button>
     ${active ? '<span id="clock">0.0 / 30s</span>' : ""}
     ${gotTake ? soundButton("replay","replay","My take","listen","play") : ""}
-    ${gotTake && session.step===0 ? soundButton("compare","compare","Model then me","listen","loop") : ""}
-    ${gotTake && studio ? `<button class="listen" data-do="transcribe">${playing==="checking"?"Cancel word check":"Check words on Mac"}</button>` : ""}
+    ${gotTake && (!session || session.step===0) ? soundButton("compare","compare","Model then me","listen","loop") : ""}
+    ${gotTake && studio && !accentResult ? `<button class="listen" data-do="analyze">${icon(playing==="analyzing"?"stop":"wave",18)}${playing==="analyzing"?"Cancel analysis":"Check accent"}</button>` : ""}
+    ${gotTake && studio ? `<button class="listen" data-do="transcribe">${playing==="checking"?"Cancel word check":"Check words"}</button>` : ""}
     ${!gotTake && !active && !pending ? '<small>Optional · Up to 30 seconds</small>' : ""}
   </div>${active ? '<div id="meter"></div>' : takeWave()}
   ${feedback ? `<div class="feedback">${feedback.duration ? `<strong>${feedback.duration.toFixed(1)}s · ${feedback.pauses} long pause${feedback.pauses===1?"":"s"}</strong> ` : ""}${feedback.message}</div>` : ""}
+  ${accentFeedback()}
   ${wordCheck()}
   ${audioError ? `<p class="error" role="alert">${audioError}</p>` : ""}`;
 }
@@ -368,11 +421,10 @@ function forward(label = "Continue") {
 }
 
 function shadow(l) {
-  const special = Object.keys(l.hints).length;
   return `<h2>Listen, then say it aloud</h2>
     <div class="quote"><h3>${l.line.replace(l.focus,`<mark>${l.focus}</mark>`)}</h3>${bookmark(l)}</div>
-    <div class="row sounds">${soundButton("model","model")}${soundButton("slow","slow","Slow · 0.7×")}
-      ${special?soundButton("plain","plain","Compare standard"):""}</div>
+    <div class="row sounds">${soundButton("model","model","Coached")}${soundButton("slow","slow","Slow · 0.7×")}
+      ${soundButton("plain","plain","General US")}</div>
     ${hint("Listen for “"+l.focus+"”", l.tip)}
     <div id="recorder">${recorder()}</div>${forward("I’ve practiced")}`;
 }
@@ -423,7 +475,7 @@ function exercise() {
       ${single ? '<span class="badge">Quick practice</span>' : `<div class="steps">${skills.map((_,i)=>`<i class="${i<=step?"lit":""}"></i>`).join("")}</div><b>${step+1} / 4</b>`}</div>
     <div class="panel practice"><div class="practice-label">${skillIcon(step)}${skills[step]}</div>
       ${[shadow,build,tone,respond][step](l)}</div>
-    ${step===0 ? '<small class="note">US English system voice · Pronunciation hints vary by voice</small>' : ""}
+    ${step===0 ? '<small class="note">Synthetic speech · Try the sound variations that fit your voice</small>' : ""}
   </div>`;
 }
 
@@ -431,7 +483,7 @@ function render(top=false) {
   const focused = document.activeElement?.dataset.do;
   sidebar();
   main.innerHTML = '<div class="content">'+(session ? exercise() :
-    ({today,course:library,review:reviewPage,phrases:phrasebook,progress,settings})[page]())+'</div>';
+    ({today,course:library,review:reviewPage,phrases:phrasebook,progress,accent,settings})[page]())+'</div>';
   if (page==="phrases" && !session) document.querySelector("#search").value = search;
   if (top) main.scrollTop=0;
   updateAudio();
@@ -448,7 +500,7 @@ function drill(i) {
 
 function act(command) {
   const [action,key] = command.split(":");
-  const i = Number(key), s = session, l = s?.l;
+  const i = Number(key), s = session, l = s?.l || passage;
   switch (action) {
     case "nav": return navigate(key);
     case "toggle": return window.nativeSidebar ? post({action:"toggle"}) : setSidebar(!aside.hidden);
@@ -467,16 +519,13 @@ function act(command) {
       save();
       break;
     }
-    case "line": return play(key,byID(key).line,byID(key).hints);
-    case "model": return play(action,l.line,l.hints);
-    case "compare": return play(action,l.line,l.hints);
-    case "answer": return play(action,l.answers[s.choice].text);
-    case "slow": return play(action,l.line,l.hints,0.7);
-    case "plain": return play(action,l.line);
-    case "prompt": return play(action,l.prompt);
-    case "sample": return play(action,l.sample);
-    case "frame": return play(action,l.chunks.join(" "));
-    case "preview": return play("preview",course[0].line);
+    case "line": return play(key,clipName(key));
+    case "model": case "compare": return play(action,clipName(l.id));
+    case "answer": return play(action,clipName(l.id,"answer"+s.choice));
+    case "slow": return play(action,clipName(l.id),0.7);
+    case "plain": case "prompt": case "sample": case "frame": return play(action,clipName(l.id,action));
+    case "preview": return play("preview",clipName(course[0].id));
+    case "analyze": return analyze();
     case "record": return record();
     case "transcribe": return transcribe();
     case "replay": return replay();
@@ -574,7 +623,7 @@ document.addEventListener("keydown", e=>{
   if (!window.nativeSidebar && (e.metaKey || e.ctrlKey)) {
     if (e.key.toLowerCase()==="k") { e.preventDefault(); return openPage("search"); }
     if (e.key===",") { e.preventDefault(); return openPage("settings"); }
-    if (/^[1-5]$/.test(e.key)) { e.preventDefault(); return openPage(Object.keys(nav)[Number(e.key)-1]); }
+    if (/^[1-6]$/.test(e.key)) { e.preventDefault(); return openPage(Object.keys(nav)[Number(e.key)-1]); }
   }
   if (finder.open) return;
   if (e.key==="Escape") {
@@ -590,7 +639,7 @@ document.addEventListener("input", e=>{
   }
 });
 setInterval(()=>{
-  if (lastDay!==day() && !session) { lastDay=day(); render(); }
+  if (lastDay!==day() && !session && !playing) { lastDay=day(); render(); }
 },60000);
 
 window.smokeTest = () => {
@@ -604,6 +653,9 @@ window.smokeTest = () => {
   showMatches();
   if (matches.querySelector(".highlight")?.dataset.do!=="start:coffee") return false;
   finder.close();
+  openPage("accent");
+  if (!document.querySelector(".passage") || !document.querySelector("#recorder")) return false;
+  openPage("today");
   act("start:coffee");
   act("next");
   for (let i=0;i<4;i++) act("pick:"+i);

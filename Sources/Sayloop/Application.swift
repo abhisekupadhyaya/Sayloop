@@ -127,7 +127,20 @@ final class Application: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             if smoke {
                 trace("WebKit ready")
                 web.evaluateJavaScript("window.smokeTest()") { result, error in
-                    if result as? Bool == true { print("WebKit smoke test passed"); exit(0) }
+                    if result as? Bool == true {
+                        print("WebKit smoke test passed")
+                        Task {
+                            do {
+                                try await AccentModel().smokeTest()
+                                print("Accent smoke test passed")
+                                exit(0)
+                            } catch {
+                                NSLog("Accent test failed: \(error)")
+                                exit(1)
+                            }
+                        }
+                        return
+                    }
                     NSLog("WebKit test failed: \(String(describing: error))")
                     exit(1)
                 }
